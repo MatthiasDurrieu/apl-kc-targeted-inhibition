@@ -1,0 +1,362 @@
+---
+title: "Art2_Statistical analysis"
+author: "Matthias Durrieu"
+date: "10/30/2020"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Libraries import
+
+```{r}
+library(readxl)
+library(AICcmodavg)
+library(emmeans)
+library(magrittr)
+library(car)
+library(lme4)
+library(report)
+```
+
+## Fig1, First part : Test for APL blocking effect for each paradigm
+
+Data are in sheet "Fig1" in the dataset xls file. 
+
+```{r , echo=FALSE}
+DataFull <- read_excel('~/Google Drive/Thèse/Article 2/Data n Stats/FigArt2.xlsx', sheet = "FullBehaviour")
+```
+
+
+```{r, fig.width=3, fig.height=3, echo=FALSE}
+DataFull$Para = as.factor(DataFull$Para)
+DataFull$OdTest = as.factor(DataFull$OdTest)
+Paradigms = levels(DataFull$Para)
+
+for (P in 1 : length(Paradigms)){
+  DataP=subset (DataFull, Para == Paradigms[P])
+  
+  print(Paradigms[P])
+  
+  if (length(unique(DataP$OdTest))!=1){
+    aov1 = aov(data= DataP, IP~Genotype + OdTest + Device)
+    aov2 = aov(data= DataP, IP~Genotype * OdTest + Device)
+    aov3 = aov(data= DataP, IP~Genotype + OdTest)
+    aov4 = aov(data= DataP, IP~Genotype * OdTest)
+    aov5 = aov(data= DataP, IP~Genotype + Device)
+    aov6 = aov(data= DataP, IP~Genotype)
+    
+    model.set = list(aov1, aov2, aov3, aov4, aov5, aov6)
+    model.names = c('Full without interaction', "Full with interaction", 
+                    "Odor without interaction", "Odor with interaction",
+                    "Only Device effect", "simple")
+    AiC = aictab(model.set, modnames = model.names)
+    
+    BestModelName = AiC$Modnames[AiC$Delta_AICc == 0]
+    BestModel = model.set[model.names == BestModelName]
+    BestModel = BestModel[[1]]
+    
+    print(c('Best model for', Paradigms[P] ,'is', BestModelName))
+    
+    Anova = anova (BestModel)
+    print(Anova)
+    
+    PostHoc = TukeyHSD(BestModel)
+    
+    print(PostHoc)
+    plot(PostHoc, yaxt='n')
+  }else {
+    aov1 = aov(data= DataP, IP~Genotype + Device)
+    aov2 = aov(data= DataP, IP~Genotype)
+    
+    model.set = list(aov1, aov2)
+    model.names = c("Device effect", "simple")
+    AiC = aictab(model.set, modnames = model.names)
+    
+    BestModelName = AiC$Modnames[AiC$Delta_AICc == 0]
+    BestModel = model.set[model.names == BestModelName]
+    BestModel = BestModel[[1]]
+    
+    print(c('Best model for', Paradigms[P] ,'is', BestModelName))
+    
+    Anova = anova (BestModel)
+    print(Anova)
+    
+    PostHoc = TukeyHSD(BestModel)
+    
+    print(PostHoc)
+    plot(PostHoc, yaxt='n')
+  }
+}
+```
+
+## Fig1, Second part : Global model
+
+```{r}
+DataFull$Genotype = as.factor(DataFull$Genotype)
+
+Model1 = lmer(data= DataFull, IP~ Cond * Strat + Para + Type + (1|Device) + (1|Exp))
+Model2 = lmer(data= DataFull, IP~ Cond * Strat  + Genotype + Type + (1|Device) + (1|Exp))
+
+Model3 = lmer(data= DataFull, IP~ Cond * Strat  + Para + (1|Device) + (1|Exp))
+
+
+summary(Model1)
+summary(Model2)
+summary(Model3)
+
+Anova(Model2)
+report(Model2)
+
+```
+
+## Fig3, Part 1 : Effect of APL silencing on 1 cycle vs 5 cycles NF
+
+```{r}
+
+DataFig3_1 <- read_excel('~/Google Drive/Thèse/Article 2/Data n Stats/FigArt2.xlsx',
+                         sheet = "Fig3")
+
+DataNF_1C = subset(DataFig3_1, DataFig3_1$NbCycle == "1 cycle")
+DataNF_5C = subset(DataFig3_1, DataFig3_1$NbCycle == "5 cycles")
+
+t.test(DataNF_1C$IP, mu=0)
+
+aov1C = aov(data=DataNF_1C, IP~Genotype)
+anova(aov1C)
+
+aov5C = aov(data=DataNF_5C, IP~Genotype)
+anova(aov5C)
+PH5C = TukeyHSD(aov5C)
+print(PH5C)
+plot(PH5C)
+
+ModelFig3_1 = lmer(data= DataFig3_1, IP~ Cond * NbCycle + Genotype + (1|Device) + (1|Exp))
+
+Aov3_1a = aov( data = DataFig3_1, IP~Cond * NbCycle + Genotype + Device + Exp)
+Aov3_1b = aov( data = DataFig3_1, IP~Cond * NbCycle + Genotype + Device )
+Aov3_1c = aov( data = DataFig3_1, IP~Cond * NbCycle + Genotype + Exp)
+Aov3_1d = aov( data = DataFig3_1, IP~Cond * NbCycle  + Device + Exp)
+Aov3_1e = aov( data = DataFig3_1, IP~Cond * NbCycle + Genotype )
+Aov3_1f = aov( data = DataFig3_1, IP~Cond * NbCycle  + Exp)
+Aov3_1g = aov( data = DataFig3_1, IP~Cond * NbCycle  + Device )
+Aov3_1h = aov( data = DataFig3_1, IP~Cond * NbCycle )
+
+model.set = list(Aov3_1a, Aov3_1b, Aov3_1c, Aov3_1d, Aov3_1e, Aov3_1f, Aov3_1g, Aov3_1h)
+    model.names = c('Full', 
+                    "Full-Exp", "Full-Device", "Full-Genotype",
+                    "Simple+Genotype", "Simple+Exp", "Simple+Device",
+                    "Simple")
+    AiC = aictab(model.set, modnames = model.names)
+    AiC
+
+plot(Aov3_1f)    
+
+summary(Aov3_1f)
+    
+Anova(ModelFig3_1)
+report(ModelFig3_1)
+
+```
+
+## Fig3, Part 2 : Effect of APL silencing during CS+ or CS- presentation on NP
+
+```{r}
+   
+DataFig3_2 <- read_excel('~/Google Drive/Thèse/Article 2/Data n Stats/FigArt2.xlsx',
+                         sheet = "Fig3_2")
+
+DataCSplus = subset(DataFig3_2, DataFig3_2$PhaseBloc=="CSplus_Bloc")
+DataCSminus = subset(DataFig3_2, DataFig3_2$PhaseBloc=="CSminus_Bloc")
+
+aovplus = aov(data=DataCSplus, IP~Genotype)
+anova(aovplus)
+
+aovminus = aov(data=DataCSminus, IP~Genotype)
+anova(aovminus)
+PHminus=TukeyHSD(aovminus)
+print(PHminus)
+plot(PHminus)
+
+Aov3_2a = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest + Genotype + Device + Exp)
+Aov3_2b = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest + Genotype + Device )
+Aov3_2c = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest+ Genotype + Exp)
+Aov3_2d = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest + Device + Exp)
+Aov3_2e = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest + Genotype )
+Aov3_2f = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest + Exp)
+Aov3_2g = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest  + Device )
+Aov3_2h = aov( data = DataFig3_2, IP~Cond * PhaseBloc + OdTest )
+Aov3_2i = aov( data = DataFig3_2, IP~Cond * PhaseBloc  )
+
+model.set = list(Aov3_2a, Aov3_2b, Aov3_2c, Aov3_2d, Aov3_2e, Aov3_2f, Aov3_2g, Aov3_2h, Aov3_2i)
+    model.names = c('Full', 
+                    "Full-Exp", "Full-Device", "Full-Genotype",
+                    "Simple+Genotype", "Simple+Exp", "Simple+Device",
+                    "Simple", "Simpler")
+    AiC = aictab(model.set, modnames = model.names)
+    AiC
+
+plot(Aov3_2h)    
+
+summary(Aov3_2h)
+    
+ModelFig3_2 = lmer(data= DataFig3_2, IP~ Cond * PhaseBloc + OdTest + Genotype + (1|Device) + (1|Exp))
+
+
+Anova(ModelFig3_2)
+report(ModelFig3_2)
+
+```
+
+## Fig4, Part 1 : Role of GABA and/or Octopamine for NP
+
+```{r}
+
+DataFig4_1 <- read_excel('~/Google Drive/Thèse/Article 2/Data n Stats/FigArt2.xlsx', sheet = "GadTbh")
+
+DataGAD = subset(DataFig4_1, Genotype %in% c("CSxGAD_RNAi","VT43924xGAD_RNAi","VT43924xCS"))
+
+aovGAD_Full_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest + Device + Exp)
+aovGAD_Full_Int = aov(data=DataGAD, IP~Genotype * OdorsTest + Device + Exp)
+aovGAD_Machine_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest + Device)
+aovGAD_Machine_Int = aov(data=DataGAD, IP~Genotype * OdorsTest + Device)
+aovGAD_Simple_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest)
+aovGAD_Simple_Int = aov(data=DataGAD, IP~Genotype * OdorsTest)
+
+
+model.set = list(aovGAD_Full_Int, aovGAD_Full_woInt, aovGAD_Machine_Int, aovGAD_Machine_woInt,
+                 aovGAD_Simple_Int, aovGAD_Simple_woInt)
+model.names = c('Full with interaction', "Full without interaction", "Machine with interaction", 
+                "Machine without interaction", "Simple with interaction", "Simple without interaction")
+aictab(model.set, modnames = model.names) 
+summary(aovGAD_Machine_woInt) 
+
+PHGAD = TukeyHSD(aovGAD_Machine_woInt)
+plot(PHGAD) # Genotype : each group is different from the two others. 
+print(PHGAD) # Od test : better scores for OvOB than BvOB, same genotype effect.
+
+DataTBH = subset(DataFig4_1, Genotype %in% c("CSxTBH_RNAi","VT43924xTBH_RNAi","VT43924xCS"))
+
+aovTBH_Full_woInt = aov(data=DataTBH, IP~Genotype + OdorsTest + Device + Exp)
+aovTBH_Full_Int = aov(data=DataTBH, IP~Genotype * OdorsTest + Device + Exp)
+aovTBH_Machine_woInt = aov(data=DataTBH, IP~Genotype + OdorsTest + Device)
+aovTBH_Machine_Int = aov(data=DataTBH, IP~Genotype * OdorsTest + Device)
+aovTBH_Simple_woInt = aov(data=DataTBH, IP~Genotype + OdorsTest)
+aovTBH_Simple_Int = aov(data=DataTBH, IP~Genotype * OdorsTest)
+
+model.set = list(aovTBH_Full_Int, aovTBH_Full_woInt, aovTBH_Machine_Int, aovTBH_Machine_woInt,
+                 aovTBH_Simple_Int, aovTBH_Simple_woInt)
+model.names = c('Full with interaction', "Full without interaction", "Machine with interaction", 
+                "Machine without interaction", "Simple with interaction", "Simple without interaction")
+aictab(model.set, modnames = model.names) #Model without interaction is a better fit
+
+summary (aovTBH_Machine_woInt) 
+
+PHTBH = TukeyHSD(aovTBH_Machine_woInt)
+plot(PHTBH) # Genotype : no effect whatsoever
+print(PHTBH) # Od test : OvOB gives better scores than BvOB overall, but same genotype effect in both cases.
+
+
+
+ModelGAD_2 = lmer(data= DataFig4_1, IP~ Cond + Genotype+ OdorsTest + (1|Device) + (1|Exp))
+
+
+
+summary(ModelGAD_2)
+
+
+Anova(ModelGAD_2)
+report(ModelGAD_2)
+
+```
+
+## Fig4, Part 2 : Role of D2 receptors in inhibition through repetition
+
+```{r}
+
+DataFig4_2 <- read_excel('~/Google Drive/Thèse/Article 2/Data n Stats/FigArt2.xlsx', sheet = "D2")
+
+DataD2NF = subset(DataFig4_2, DataFig4_2$Para=="NegativeFeaturing")
+DataD2DC = subset(DataFig4_2, DataFig4_2$Para=="DifferentialConditioning")
+
+DataD2_1 = subset(DataD2NF ,Genotype %in% c("26001xCS","26001xVT43924","CSxVT43924"))
+
+DataD2_1_1C = subset
+
+aovD1_Full = aov(data=DataD2_1, IP~Genotype + Machine + Exp)
+aovD1_Machine = aov(data=DataD2_1, IP~Genotype + Machine)
+aovD1_Simple = aov(data=DataD2_1, IP~Genotype)
+
+model.set = list(aovD1_Full,aovD1_Machine,aovD1_Simple)
+model.names = c("Full", "Device effect", "simple")
+aictab(model.set, modnames = model.names) 
+
+anova(aovD1_Simple)
+
+Aov4_2a = aov( data = DataD2NF, IP~Cond * NbCycle + Genotype + Machine + Exp)
+Aov4_2b = aov( data = DataD2NF, IP~Cond * NbCycle + Genotype + Machine )
+Aov4_2c = aov( data = DataD2NF, IP~Cond * NbCycle + Genotype + Exp)
+Aov4_2d = aov( data = DataD2NF, IP~Cond * NbCycle  + Machine + Exp)
+Aov4_2e = aov( data = DataD2NF, IP~Cond * NbCycle + Genotype )
+Aov4_2f = aov( data = DataD2NF, IP~Cond * NbCycle  + Exp)
+Aov4_2g = aov( data = DataD2NF, IP~Cond * NbCycle  + Machine )
+Aov4_2h = aov( data = DataD2NF, IP~Cond * NbCycle )
+
+model.set = list(Aov4_2a, Aov4_2b, Aov4_2c, Aov4_2d, Aov4_2e, Aov4_2f, Aov4_2g, Aov4_2h)
+    model.names = c('Full', 
+                    "Full-Exp", "Full-Device", "Full-Genotype",
+                    "Simple+Genotype", "Simple+Exp", "Simple+Device",
+                    "Simple")
+    AiC = aictab(model.set, modnames = model.names)
+    AiC
+
+summary(Aov4_2f)    
+summary(Aov4_2c)
+PHD2 = TukeyHSD(Aov4_2f)
+print(PHD2)
+
+EmmD2 = emmeans(Aov4_2f, specs = ~Cond*NbCycle)
+EmmD2
+
+Ctrl_1C = c(1,0,0,0)
+Mut_1C = c(0,1,0,0)
+Ctrl_5C = c(0,0,1,0)
+Mut_5C= c(0,0,0,1)
+
+
+ContrastsD2 = contrast(EmmD2, method = list(
+  "Ctrl 1 vs 5C"= Ctrl_1C-Ctrl_5C,
+  "Mutant 1 vs 5C"= Mut_1C-Mut_5C,
+  "Ctrl vs Mut 1C" = Ctrl_1C-Mut_1C,
+  "Ctrl vs Mut 5C" = Ctrl_5C-Mut_5C)
+  )
+
+ContrastsD2
+    
+ModelD2NF = lmer(data= DataD2NF, IP ~ Cond * NbCycle + Genotype + (1|Machine) + (1|Exp))
+
+
+
+summary(ModelD2NF)
+
+
+Anova(ModelD2NF)
+report(ModelD2NF)
+
+
+
+ModelD2DC = lmer(data= DataD2DC, IP ~ Cond * NbCycle + Genotype + (1|Machine) + (1|Exp))
+
+
+
+summary(ModelD2DC)
+
+
+Anova(ModelD2DC)
+report(ModelD2DC)
+
+```

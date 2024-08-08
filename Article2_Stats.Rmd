@@ -1,0 +1,146 @@
+---
+title: "Article2_Stats"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(AICcmodavg) #Akaike comparison library
+library(readxl) #Used to get Data from Excel datasets
+knitr::opts_chunk$set(echo = TRUE)
+```
+## Exp 1 : Role of APL neurons in elemental / non elemental learning
+
+### Subsetting
+
+Data Used : "FigArt2.xlsx", sheet : "Fig1". Called Data1
+
+```{r}
+Data1 <- read_excel("/Users/ulric/Sync/Work/Article 2/FigArt2.xlsx", sheet = "Fig1")
+DataDC = subset (Data1, Para == "Differential Conditioning")
+DataNF = subset (Data1, Para == "Negative Featuring")
+DataNP=subset (Data1, Para == "Negative Patterning")
+```
+
+### Statistical models
+
+#### DC
+
+Possible factors:
+
+* Genotype
+* Experimental Device
+* Experiment
+
+```{r}
+aovDC_simple = aov(data=DataDC, IP~Genotype)
+aovDC_Machine = aov(data=DataDC, IP~Genotype + Device)
+aovDC_Exp = aov(data=DataDC, IP~Genotype + Exp)
+aovDC_Full = aov(data=DataDC, IP~Genotype + Device + Exp)
+```
+
+Models comparison : 
+
+```{r}
+model.set = list(aovDC_simple, aovDC_Machine, aovDC_Exp, aovDC_Full)
+model.names = c("Simple model", "Device effect", "Experiment effect", "Full model")
+aictab(model.set, modnames = model.names)
+```
+Simple model is the best.
+
+```{r}
+summary(aovDC_simple)
+```
+No Genotype effect found.
+
+### NF
+
+Possible factors:
+
+* Genotype
+* Experimental Device
+* Experiment
+
+```{r}
+aovNF_simple = aov(data=DataNF, IP~Genotype)
+aovNF_Machine = aov(data=DataNF, IP~Genotype + Device)
+aovNF_Exp = aov(data=DataNF, IP~Genotype + Exp)
+aovNF_Full = aov(data=DataNF, IP~Genotype + Device + Exp)
+```
+
+Models comparison : 
+
+```{r}
+model.set = list(aovNF_simple, aovNF_Machine, aovNF_Exp, aovNF_Full)
+model.names = c("Simple model", "Device effect", "Experiment effect", "Full model")
+aictab(model.set, modnames = model.names)
+```
+Best model : Experiment effect one
+
+```{r}
+summary(aovNF_Exp)
+Post_Hoc_NF = TukeyHSD(aovNF_Exp)
+print(Post_Hoc_NF)
+plot(Post_Hoc_NF)
+```
+Differences found from one day to the other, not necessary to interpret. Genotype effect: VTxCS=ShixCS > VTxShi.
+
+## Exp3 : Role of GABA/Octopamine (RNAi in APL neurons)
+
+### Subsetting
+
+Dataset Used : "FigArt2.xlsx". Sheet : "Fig1". Called Data3.
+
+```{r}
+Data3 <- read_excel("/Users/ulric/Sync/Work/Article 2/FigArt2.xlsx", sheet = "Fig3")
+DataGAD = subset(Data3, Genotype %in% c("CSxGAD_RNAi","VT43924xGAD_RNAi","VT43924xCS"))
+DataTBH = subset(Data3, Genotype %in% c("CSxTBH_RNAi","VT43924xTBH_RNAi","VT43924xCS"))
+```
+
+### Statistical model
+
+Variable of interest : Performance index
+
+Possible factors : 
+
+* Experiment (each day : 1 experiment)
+* Experimental device
+* Genotype. Might interact with Odors tested
+* Odors tested. Might interact with Genotype
+
+```{r}
+aovGAD_Full_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest + Device + Exp)
+aovGAD_Full_Int = aov(data=DataGAD, IP~Genotype * OdorsTest + Device + Exp)
+aovGAD_Machine_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest + Device)
+aovGAD_Machine_Int = aov(data=DataGAD, IP~Genotype * OdorsTest + Device)
+aovGAD_Exp_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest + Exp)
+aovGAD_Exp_Int = aov(data=DataGAD, IP~Genotype * OdorsTest + Exp)
+aovGAD_Simple_woInt = aov(data=DataGAD, IP~Genotype + OdorsTest)
+aovGAD_Simple_Int = aov(data=DataGAD, IP~Genotype * OdorsTest)
+aovGAD_Gen = aov(data=DataGAD, IP~Genotype)
+```
+
+### Models comparison
+
+```{r}
+model.set = list(aovGAD_Full_Int, aovGAD_Full_woInt, aovGAD_Machine_Int, aovGAD_Machine_woInt,
+                 aovGAD_Simple_Int, aovGAD_Simple_woInt, aovGAD_Exp_Int, aovGAD_Exp_woInt, aovGAD_Gen)
+model.names = c('Full with interaction', "Full without interaction", "Machine with interaction", 
+                "Machine without interaction", "Simple with interaction", "Simple without interaction", "Exp with interaction", "Exp wihout interaction", "Genotype only")
+aictab(model.set, modnames = model.names)
+```
+
+Best statistical model : Machine without interaction : IP ~ Genotype + OdorsTest + Device
+
+### Model summary and Post-Hoc comparisons
+
+```{r}
+summary(aovGAD_Machine_woInt)
+```
+
+```{r}
+Post_Hoc_GAD = TukeyHSD(aovGAD_Machine_woInt)
+print(Post_Hoc_GAD)
+plot(Post_Hoc_GAD)
+```
+Post hoc test shows that Device2 scores are lower than Device 1, BvOB lower than OvOB, and VTxCS > CSxGAD > VTxGAD.
+
