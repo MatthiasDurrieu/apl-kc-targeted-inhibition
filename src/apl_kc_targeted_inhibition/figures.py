@@ -339,12 +339,20 @@ def make_fig4_part2(data: dict) -> plt.Figure:
         palette=palette, width=0.6, fliersize=0, linewidth=1.2,
         dodge=True,
     )
-    sns.stripplot(
-        ax=ax, data=df, x=cyc_col, y="IP", hue="Genotype",
-        order=cycle_order, hue_order=geno_order,
-        palette=palette, dodge=True,
-        jitter=0.12, size=4, alpha=0.75, linewidth=0.4,
-    )
+    # Manual scatter with exact boxplot dodge offsets — seaborn's stripplot
+    # uses a different internal dodge width, causing the fan-out artefact.
+    # seaborn boxplot with width=0.6 places n boxes via linspace(−0.3, 0.3, n).
+    _n = len(geno_order)
+    _offsets = np.linspace(-0.3, 0.3, _n)
+    _rng = np.random.default_rng(0)
+    for _i, _geno in enumerate(geno_order):
+        for _j, _cyc in enumerate(cycle_order):
+            _mask = (df["Genotype"] == _geno) & (df[cyc_col] == _cyc)
+            _yv = df.loc[_mask, "IP"].values
+            if len(_yv) == 0:
+                continue
+            _xv = _j + _offsets[_i] + _rng.uniform(-0.04, 0.04, len(_yv))
+            ax.scatter(_xv, _yv, s=12, color="black", alpha=0.65, zorder=3, linewidths=0)
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_ylim(-0.7, 2.2)
     ax.set_ylabel("Corrected Performance Index (PI)")
