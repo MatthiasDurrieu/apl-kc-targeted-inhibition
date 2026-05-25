@@ -341,9 +341,9 @@ def make_fig4_part2(data: dict) -> plt.Figure:
     )
     # Manual scatter with exact boxplot dodge offsets — seaborn's stripplot
     # uses a different internal dodge width, causing the fan-out artefact.
-    # seaborn boxplot with width=0.6 places n boxes via linspace(−0.3, 0.3, n).
+    # seaborn boxplot with width=0.6 places n boxes at (i-(n-1)/2) * width/n.
     _n = len(geno_order)
-    _offsets = np.linspace(-0.3, 0.3, _n)
+    _offsets = (np.arange(_n) - (_n - 1) / 2) * (0.6 / _n)  # e.g. ±0.24 for n=5
     _rng = np.random.default_rng(0)
     for _i, _geno in enumerate(geno_order):
         for _j, _cyc in enumerate(cycle_order):
@@ -351,7 +351,7 @@ def make_fig4_part2(data: dict) -> plt.Figure:
             _yv = df.loc[_mask, "IP"].values
             if len(_yv) == 0:
                 continue
-            _xv = _j + _offsets[_i] + _rng.uniform(-0.04, 0.04, len(_yv))
+            _xv = _j + _offsets[_i] + _rng.uniform(-0.02, 0.02, len(_yv))
             ax.scatter(_xv, _yv, s=12, color="black", alpha=0.65, zorder=3, linewidths=0)
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_ylim(-0.7, 2.2)
@@ -367,7 +367,8 @@ def make_fig4_part2(data: dict) -> plt.Figure:
     # Cross-cycle significance brackets (x-positions use seaborn's linspace dodge)
     # seaborn places n boxes from -width/2 to +width/2 → step = width/(n-1)
     if len(cycle_order) == 2:
-        offsets = np.linspace(-0.3, 0.3, len(geno_order))
+        _n2 = len(geno_order)
+        offsets = (np.arange(_n2) - (_n2 - 1) / 2) * (0.6 / _n2)
         dodge_offsets = {g: offsets[i] for i, g in enumerate(geno_order)}
         y_annot = 1.9
         tip = 0.06
