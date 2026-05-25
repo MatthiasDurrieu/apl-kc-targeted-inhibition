@@ -1,14 +1,26 @@
 """All publication figure functions.
 
 Each make_* function accepts the dict returned by load_all_data() and returns
-a matplotlib Figure. Call save_figure() to write SVG/PDF/PNG.
+a matplotlib Figure.  Call save_figure() to write SVG / PDF / PNG.
 
-Usage:
-    from pathlib import Path
-    from apl_kc_targeted_inhibition.figures import load_all_data, FIGURES, save_figure
-    data = load_all_data(Path("data"))
-    fig = FIGURES["fig1_main"](data)
-    save_figure(fig, "fig1_main")
+Main figures
+------------
+fig1a  — Traditional model: KC performance without KC activity modulation
+fig1b  — KC-modulation model: performance with targeted KC inhibition
+fig2   — Behavioural DC / NP (with odour-test legend)
+fig3   — GAD / TBH RNAi knockdown (NF paradigm)
+fig4a  — APL silencing on NF: 1 cycle vs 5 cycles
+fig4b  — NP: CS+ / CS– selective APL blocking
+fig5   — D2 receptor RNAi across training cycles
+
+Supplementary figures
+---------------------
+supp1  — Traditional model across cycles (gradual-acquisition test)
+supp2  — CS– avoidance reduction across training cycles
+supp3  — Reversal learning (placeholder — simulation data pending)
+supp4  — PF / PP: behavioural + simulated comparison
+supp5  — APL engagement conditions: never / always / CS– specific
+supp6  — Alternative hypotheses b / c / d (hypothesis-a data pending)
 """
 
 from pathlib import Path
@@ -17,6 +29,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.lines import Line2D
 
 from apl_kc_targeted_inhibition.plot_utils import (
     BOX_FILLS_3,
@@ -31,7 +44,6 @@ from apl_kc_targeted_inhibition.plot_utils import (
 # ── Data loading ───────────────────────────────────────────────────────────────
 
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Strip whitespace from column names (some sheets have trailing spaces)."""
     df.columns = df.columns.str.strip()
     return df
 
@@ -41,24 +53,28 @@ def load_all_data(data_dir: Path) -> dict:
     data_dir = Path(data_dir)
     xl = pd.ExcelFile(data_dir / "FigArt2.xlsx")
     return {
-        "fig1":           _clean(xl.parse("Fig1 (2)")),
-        "fig2":           _clean(xl.parse("Fig2")),
-        "fig3":           _clean(xl.parse("Fig3")),
-        "fig3_2":         _clean(xl.parse("Fig3_2")),
-        "fig5":           _clean(xl.parse("Fig5")),
-        "gadtbh":         _clean(xl.parse("GadTbh")),
-        "d2":             _clean(xl.parse("D2")),
-        "full_behaviour": _clean(xl.parse("FullBehaviour")),
-        "model_kc":       _clean(pd.read_excel(data_dir / "Data_inhib_KC.xlsx")),
-        "model_blocked":  _clean(pd.read_excel(data_dir / "Data_blocked_APL.xlsx")),
-        "model_comp":     _clean(pd.read_excel(data_dir / "Comp_APL.xlsx")),
-        "model_cs_sel":   _clean(pd.read_excel(data_dir / "CSplusCS-Block.xlsx")),
+        # Behavioural data
+        "fig1":              _clean(xl.parse("Fig1 (2)")),   # DC / NF / NP
+        "fig2":              _clean(xl.parse("Fig2")),        # SS / PF / PP
+        "fig3":              _clean(xl.parse("Fig3")),        # NF 1C vs 5C
+        "fig5":              _clean(xl.parse("Fig5")),        # CS+/CS– selective NP
+        "gadtbh":            _clean(xl.parse("GadTbh")),
+        "d2":                _clean(xl.parse("D2")),
+        "full_behaviour":    _clean(xl.parse("FullBehaviour")),
+        # Model simulation data
+        "model_kc":          _clean(pd.read_excel(data_dir / "Data_inhib_KC.xlsx")),
+        "model_blocked":     _clean(pd.read_excel(data_dir / "Data_blocked_APL.xlsx")),
+        "model_comp":        _clean(pd.read_excel(data_dir / "Comp_APL.xlsx")),
+        "model_cs_sel":      _clean(pd.read_excel(data_dir / "CSplusCS-Block.xlsx")),
+        "model_cs_blocl":    _clean(pd.read_excel(data_dir / "Data_CS_Blocl.xlsx")),
+        "model_csplus_blocl": _clean(pd.read_excel(data_dir / "Data_CSplus_Blocl.xlsx")),
     }
 
 
 # ── Output helpers ─────────────────────────────────────────────────────────────
 
-def save_figure(fig: plt.Figure, name: str, out_dir: Path = Path("figures"), dpi: int = 300):
+def save_figure(fig: plt.Figure, name: str,
+                out_dir: Path = Path("figures"), dpi: int = 300):
     """Save figure in SVG, PDF, and PNG formats under out_dir/{fmt}/name.{fmt}."""
     out_dir = Path(out_dir)
     for fmt in ("svg", "pdf", "png"):
@@ -70,27 +86,55 @@ def save_figure(fig: plt.Figure, name: str, out_dir: Path = Path("figures"), dpi
 # ── Internal helpers ───────────────────────────────────────────────────────────
 
 def _odtest_col(df: pd.DataFrame) -> str:
-    """Return the OdTest column name (varies between sheets)."""
     return "OdorsTest" if "OdorsTest" in df.columns else "OdTest"
 
 
+_ODTEST_LABELS = {
+    "OvB":   "O vs. B",
+    "OvOB":  "O vs. OB",
+    "BvOB":  "B vs. OB",
+    "OvsO'": "O vs. O'",
+}
+
+
+def _odtest_legend(ax, df: pd.DataFrame, hue_col: str,
+                   loc: str = "upper right", fontsize: int = 9):
+    """Attach an OdTest marker/colour legend to ax."""
+    present = set(df[hue_col].unique()) if hue_col in df.columns else set()
+    elements = [
+        Line2D([0], [0], marker=ODTEST_MARKERS[od], color=ODTEST_COLORS[od],
+               linewidth=0, markersize=7, label=_ODTEST_LABELS.get(od, od))
+        for od in ["OvB", "OvOB", "BvOB", "OvsO'"]
+        if od in present
+    ]
+    if elements:
+        ax.legend(handles=elements, title="Odors tested", loc=loc,
+                  fontsize=fontsize, title_fontsize=fontsize, framealpha=0.9)
+
+
 def _faceted_jitter(df, para_col, para_order, brackets_by_para,
-                    ncols, figsize, ylim, ylabel, odtest_col=None):
+                    ncols, figsize, ylim, ylabel,
+                    odtest_col=None, show_legend=False):
     """
-    Build a multi-panel figure with one panel per para value.
-    brackets_by_para: dict mapping para_label → list of (x1, x2, y, label).
+    Multi-panel boxplot+jitter figure.
+
+    brackets_by_para : dict  para_label → list[(x1, x2, y, label)]
+    show_legend      : bool  attach OdTest legend to the last panel
     """
     nrows = int(np.ceil(len(para_order) / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=figsize, sharey=True)
     axes = np.array(axes).flatten()
 
+    last_hcol = None
     for i, (ax, para) in enumerate(zip(axes, para_order)):
         sub = df[df[para_col] == para]
         col = odtest_col or _odtest_col(sub)
+        hcol = col if col in sub.columns else None
+        last_hcol = hcol or last_hcol
         yl = ylabel if (i % ncols == 0) else ""
         jitter_boxplot(
             ax, sub, "Genotype", "IP", GENOTYPE_ORDER,
-            hue=col if col in sub.columns else None,
+            hue=hcol,
             hue_palette=ODTEST_COLORS,
             hue_markers=ODTEST_MARKERS,
             ylim=ylim, ylabel=yl,
@@ -99,7 +143,9 @@ def _faceted_jitter(df, para_col, para_order, brackets_by_para,
         for x1, x2, y, label in brackets_by_para.get(para, []):
             draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
 
-    # Hide any unused axes
+    if show_legend and last_hcol is not None:
+        _odtest_legend(axes[len(para_order) - 1], df, last_hcol)
+
     for ax in axes[len(para_order):]:
         ax.set_visible(False)
 
@@ -107,33 +153,79 @@ def _faceted_jitter(df, para_col, para_order, brackets_by_para,
     return fig
 
 
-# ── Behavioral figures ─────────────────────────────────────────────────────────
+def _placeholder_fig(message: str) -> plt.Figure:
+    """Return a simple figure displaying a 'data pending' notice."""
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.text(0.5, 0.5, message, ha="center", va="center",
+            fontsize=13, wrap=True, transform=ax.transAxes,
+            bbox=dict(boxstyle="round,pad=0.4", facecolor="#f5f5f5", edgecolor="#cccccc"))
+    ax.set_axis_off()
+    fig.tight_layout()
+    return fig
 
-def make_fig1_main(data: dict) -> plt.Figure:
-    """Fig 1 main: DC / NF / NP with APL blocked — no significance brackets."""
-    df = data["fig1"].copy()
-    para_order = [
-        "Differential Conditioning",
-        "Negative Featuring",
-        "Negative Patterning",
-    ]
-    return _faceted_jitter(
-        df, "Para", para_order, {},
-        ncols=3, figsize=(15, 6),
-        ylim=(-0.3, 2.0),
-        ylabel="Corrected Performance Index (PI)",
+
+# ── Model helpers ──────────────────────────────────────────────────────────────
+
+def _viridis_palette(levels: list) -> dict:
+    colors = plt.cm.viridis(np.linspace(0.1, 0.9, len(levels)))
+    return {lv: tuple(c) for lv, c in zip(levels, colors)}
+
+
+def _model_boxplot_by_cycle(df: pd.DataFrame, title: str,
+                             y_col: str = "IP") -> plt.Figure:
+    """Grouped boxplot: x=Protocol, hue=NbCycles coloured with viridis outlines."""
+    proto_col = "Protocol"
+    cycle_col = "NbCycles" if "NbCycles" in df.columns else "Cycle"
+    df[cycle_col] = df[cycle_col].astype(str)
+    proto_order = [p for p in ["DC", "NF", "NP", "PF", "PP"]
+                   if p in df[proto_col].unique()]
+    cycle_order = sorted(df[cycle_col].unique(),
+                         key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
+    palette = _viridis_palette(cycle_order)
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    sns.boxplot(
+        ax=ax, data=df, x=proto_col, y=y_col, hue=cycle_col,
+        order=proto_order, hue_order=cycle_order,
+        palette=palette, fill=False, width=0.6, fliersize=0, linewidth=1.5,
+    )
+    ax.axhline(0, color="red", linestyle=":", linewidth=2)
+    ax.set_title(title, fontsize=13)
+    ax.set_ylabel("Learning Index (LI)" if y_col == "IP" else y_col)
+    ax.set_xlabel("Protocol")
+    ax.legend(title="Cycles", loc="upper right", fontsize=10)
+    apply_theme(ax)
+    fig.tight_layout()
+    return fig
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# MAIN FIGURES
+# ══════════════════════════════════════════════════════════════════════════════
+
+def make_fig1a(data: dict) -> plt.Figure:
+    """Fig 1a — Traditional model: KC performance without KC activity modulation."""
+    return _model_boxplot_by_cycle(
+        data["model_blocked"].copy(),
+        "Traditional model — KC performance across training cycles",
     )
 
 
-def make_fig1_alt(data: dict) -> plt.Figure:
-    """Fig 1 Alt: DC / NP only, with significance brackets."""
+def make_fig1b(data: dict) -> plt.Figure:
+    """Fig 1b — Model with KC activity modulation across training cycles."""
+    return _model_boxplot_by_cycle(
+        data["model_kc"].copy(),
+        "KC activity modulation model",
+    )
+
+
+def make_fig2(data: dict) -> plt.Figure:
+    """Fig 2 — Behavioural DC / NP with significance brackets and odour legend."""
     df = data["fig1"].copy()
-    df = df[df["Para"] != "Negative Featuring"]
+    df = df[df["Para"].isin(["Differential Conditioning", "Negative Patterning"])]
     para_order = ["Differential Conditioning", "Negative Patterning"]
     brackets = {
         "Differential Conditioning": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s"),
             ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
         ],
         "Negative Patterning": [
@@ -146,122 +238,11 @@ def make_fig1_alt(data: dict) -> plt.Figure:
         ncols=2, figsize=(10, 6),
         ylim=(-0.3, 2.0),
         ylabel="Relative Performance Index (PI)",
+        show_legend=True,
     )
 
 
-def make_fig2_main(data: dict) -> plt.Figure:
-    """Fig 2 main: SS / PF / PP — no significance brackets."""
-    df = data["fig2"].copy()
-    para_order = ["Similar Stimuli", "Positive Featuring", "Positive Patterning"]
-    return _faceted_jitter(
-        df, "Para", para_order, {},
-        ncols=3, figsize=(15, 6),
-        ylim=(-0.3, 2.0),
-        ylabel="Corrected Performance Index (PI)",
-    )
-
-
-def make_fig2_alt(data: dict) -> plt.Figure:
-    """Fig 2 Alt: SS / PP only, with significance brackets."""
-    df = data["fig2"].copy()
-    df = df[df["Para"] != "Positive Featuring"]
-    para_order = ["Similar Stimuli", "Positive Patterning"]
-    brackets = {
-        "Similar Stimuli": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.0, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
-        ],
-        "Positive Patterning": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.1, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.2, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.3, "n.s"),
-        ],
-    }
-    return _faceted_jitter(
-        df, "Para", para_order, brackets,
-        ncols=2, figsize=(10, 6),
-        ylim=(-0.1, 1.4),
-        ylabel="Corrected Performance Index (PI)",
-    )
-
-
-def make_fig3_part1(data: dict) -> plt.Figure:
-    """Fig 3 Pt 1: APL effect on NF across 1 cycle vs 5 cycles."""
-    df = data["fig3"].copy()
-    # Detect NbCycle column (may be 'NbCycle' or 'NbCycles')
-    cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
-    # Normalise to "1 cycle" / "5 cycles" strings
-    df[cyc_col] = df[cyc_col].astype(str)
-    cycle_order = sorted(df[cyc_col].unique())
-    brackets = {
-        cycle_order[0]: [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
-        ],
-    }
-    if len(cycle_order) > 1:
-        brackets[cycle_order[-1]] = [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.5, "*"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.7, "**"),
-        ]
-    return _faceted_jitter(
-        df, cyc_col, cycle_order, brackets,
-        ncols=len(cycle_order), figsize=(5 * len(cycle_order), 6),
-        ylim=(-0.3, 2.0),
-        ylabel="Relative Performance Index (PI)",
-    )
-
-
-def make_fig3_part1_1C(data: dict) -> plt.Figure:
-    """Fig 3 Pt 1 (1 cycle only): APL effect on NF at 1 cycle training."""
-    df = data["fig3"].copy()
-    cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
-    df[cyc_col] = df[cyc_col].astype(str)
-    cycle_vals = sorted(df[cyc_col].unique())
-    df = df[df[cyc_col] == cycle_vals[0]]
-
-    fig, ax = plt.subplots(figsize=(6, 6))
-    jitter_boxplot(
-        ax, df, "Genotype", "IP", GENOTYPE_ORDER,
-        hue=_odtest_col(df), hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
-        ylim=(-0.3, 2.0),
-        ylabel="Relative Performance Index (PI)",
-    )
-    draw_bracket(ax, GENOTYPE_ORDER, "ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s")
-    draw_bracket(ax, GENOTYPE_ORDER, "ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s")
-    draw_bracket(ax, GENOTYPE_ORDER, "ShiXIIIxCS", "CSxVT43924", 1.6, "n.s")
-    ax.set_title(f"APL silencing — NF {cycle_vals[0]}", fontsize=12)
-    fig.tight_layout()
-    return fig
-
-
-def make_fig3_part2(data: dict) -> plt.Figure:
-    """Fig 3 Pt 2: APL effect on NP with CS+ vs CS- selective blocking."""
-    df = data["fig3_2"].copy()
-    phase_col = "PhaseBloc"
-    phase_order = [p for p in ["CSminus_Bloc", "CSplus_Bloc"] if p in df[phase_col].unique()]
-    if not phase_order:
-        phase_order = sorted(df[phase_col].unique())
-    brackets = {
-        "CSminus_Bloc": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.2, "**"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
-        ],
-        "CSplus_Bloc": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.0, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.2, "n.s"),
-        ],
-    }
-    return _faceted_jitter(
-        df, phase_col, phase_order, brackets,
-        ncols=2, figsize=(10, 6),
-        ylim=(-0.3, 1.6),
-        ylabel="Relative Performance Index (PI)",
-    )
-
+# ── Fig 3: GAD / TBH constants ─────────────────────────────────────────────────
 
 _GADTBH_ORDER = [
     "CSxGAD_RNAi", "VT43924xGAD_RNAi", "VT43924xCS",
@@ -276,8 +257,8 @@ _GADTBH_FILLS = {
 }
 
 
-def make_fig4_part1(data: dict) -> plt.Figure:
-    """Fig 4 Pt 1: GAD / TBH RNAi knockdown — NF paradigm."""
+def make_fig3(data: dict) -> plt.Figure:
+    """Fig 3 — GAD / TBH RNAi knockdown (NF paradigm)."""
     df = data["gadtbh"].copy()
     odtest_col = _odtest_col(df)
     order = [g for g in _GADTBH_ORDER if g in df["Genotype"].unique()]
@@ -289,20 +270,88 @@ def make_fig4_part1(data: dict) -> plt.Figure:
         hue_palette={"OvOB": "black", "BvOB": "red"},
         hue_markers={"OvOB": "o", "BvOB": "^"},
         box_palette={k: _GADTBH_FILLS.get(k, "#c0c0c0") for k in order},
-        ylim=(-0.7, 1.2),
+        ylim=(-0.7, 1.4),
         ylabel="Corrected Performance Index (PI)",
     )
     for x1, x2, y, label in [
-        ("CSxGAD_RNAi",     "VT43924xGAD_RNAi", 0.6, "**"),
-        ("VT43924xGAD_RNAi","VT43924xCS",        0.8, "**"),
-        ("CSxGAD_RNAi",     "VT43924xCS",        1.0, "**"),
-        ("VT43924xCS",      "CSxTBH_RNAi",       1.1, "n.s"),
+        ("CSxGAD_RNAi",      "VT43924xGAD_RNAi", 0.7, "**"),
+        ("VT43924xGAD_RNAi", "VT43924xCS",        0.9, "**"),
+        ("CSxGAD_RNAi",      "VT43924xCS",        1.1, "**"),
+        ("VT43924xCS",       "CSxTBH_RNAi",       1.2, "n.s"),
     ]:
         if x1 in order and x2 in order:
             draw_bracket(ax, order, x1, x2, y, label)
+    _odtest_legend(ax, df, odtest_col)
     fig.tight_layout()
     return fig
 
+
+def make_fig4a(data: dict) -> plt.Figure:
+    """Fig 4a — APL silencing on NF: 1 cycle vs 5 cycles."""
+    df = data["fig3"].copy()
+    cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
+    df[cyc_col] = df[cyc_col].astype(str)
+    cycle_order = sorted(df[cyc_col].unique())
+    brackets = {
+        cycle_order[0]: [
+            ("ShiXIIIxCS", "CSxVT43924", 1.7, "n.s"),
+        ],
+    }
+    if len(cycle_order) > 1:
+        brackets[cycle_order[-1]] = [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.5, "*"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.7, "**"),
+        ]
+    return _faceted_jitter(
+        df, cyc_col, cycle_order, brackets,
+        ncols=len(cycle_order), figsize=(5 * len(cycle_order), 6),
+        ylim=(-0.3, 2.0),
+        ylabel="Relative Performance Index (PI)",
+        show_legend=True,
+    )
+
+
+def make_fig4b(data: dict) -> plt.Figure:
+    """Fig 4b — NP: CS+ / CS– selective APL blocking."""
+    df = data["fig5"].copy()
+    odtest_col = _odtest_col(df)
+
+    if "Para" in df.columns and df["Para"].nunique() > 1:
+        para_order = sorted(df["Para"].unique())
+        brackets = {
+            "CS+_Bloc": [
+                ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
+            ],
+            "CS-_Bloc": [
+                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "*"),
+                ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
+            ],
+        }
+        return _faceted_jitter(
+            df, "Para", para_order, brackets,
+            ncols=len(para_order),
+            figsize=(5 * len(para_order), 6),
+            ylim=(-0.3, 1.6),
+            ylabel="Corrected Performance Index (PI)",
+            odtest_col=odtest_col,
+            show_legend=True,
+        )
+
+    fig, ax = plt.subplots(figsize=(6, 6))
+    jitter_boxplot(
+        ax, df, "Genotype", "IP", GENOTYPE_ORDER,
+        hue=odtest_col if odtest_col in df.columns else None,
+        hue_palette={"OvOB": "black", "BvOB": "red"},
+        hue_markers={"OvOB": "o", "BvOB": "^"},
+        ylim=(-0.3, 1.6),
+        ylabel="Corrected Performance Index (PI)",
+    )
+    _odtest_legend(ax, df, odtest_col)
+    fig.tight_layout()
+    return fig
+
+
+# ── Fig 5: D2 RNAi constants ───────────────────────────────────────────────────
 
 _D2_GENOTYPE_ORDER = [
     "26001xCS", "26001xVT43924", "CSxVT43924",
@@ -317,8 +366,8 @@ _D2_FILLS = {
 }
 
 
-def make_fig4_part2(data: dict) -> plt.Figure:
-    """Fig 4 Pt 2: D2 receptor RNAi — NF across cycle repetitions."""
+def make_fig5(data: dict) -> plt.Figure:
+    """Fig 5 — D2 receptor RNAi: NF across training cycles."""
     df = data["d2"].copy()
     if "Para" in df.columns:
         nf = df[df["Para"] == "NegativeFeaturing"]
@@ -339,11 +388,10 @@ def make_fig4_part2(data: dict) -> plt.Figure:
         palette=palette, width=0.6, fliersize=0, linewidth=1.2,
         dodge=True,
     )
-    # Manual scatter with exact boxplot dodge offsets — seaborn's stripplot
-    # uses a different internal dodge width, causing the fan-out artefact.
-    # seaborn boxplot with width=0.6 places n boxes at (i-(n-1)/2) * width/n.
+
+    # Manual scatter aligned to exact seaborn boxplot dodge positions
     _n = len(geno_order)
-    _offsets = (np.arange(_n) - (_n - 1) / 2) * (0.6 / _n)  # e.g. ±0.24 for n=5
+    _offsets = (np.arange(_n) - (_n - 1) / 2) * (0.6 / _n)
     _rng = np.random.default_rng(0)
     for _i, _geno in enumerate(geno_order):
         for _j, _cyc in enumerate(cycle_order):
@@ -353,31 +401,31 @@ def make_fig4_part2(data: dict) -> plt.Figure:
                 continue
             _xv = _j + _offsets[_i] + _rng.uniform(-0.02, 0.02, len(_yv))
             ax.scatter(_xv, _yv, s=12, color="black", alpha=0.65, zorder=3, linewidths=0)
+
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_ylim(-0.7, 2.2)
     ax.set_ylabel("Corrected Performance Index (PI)")
     ax.set_xlabel("Number of cycles")
 
-    # Deduplicate legend and move out of plot area
     handles, labels_leg = ax.get_legend_handles_labels()
     n = len(geno_order)
-    ax.legend(handles[:n], labels_leg[:n], title="Genotype", loc="upper right", fontsize=9)
+    ax.legend(handles[:n], labels_leg[:n], title="Genotype",
+              loc="upper right", fontsize=9)
     apply_theme(ax)
 
-    # Cross-cycle significance brackets (x-positions use seaborn's linspace dodge)
-    # seaborn places n boxes from -width/2 to +width/2 → step = width/(n-1)
+    # Cross-cycle significance brackets at y=1.9
     if len(cycle_order) == 2:
         _n2 = len(geno_order)
         offsets = (np.arange(_n2) - (_n2 - 1) / 2) * (0.6 / _n2)
         dodge_offsets = {g: offsets[i] for i, g in enumerate(geno_order)}
-        y_annot = 1.9
-        tip = 0.06
+        y_annot, tip = 1.9, 0.06
         for geno, lab in [("26001xCS", ""), ("CSxVT43924", "**"), ("50621xCS", "")]:
             if geno not in dodge_offsets:
                 continue
             off = dodge_offsets[geno]
             x0, x1 = 0 + off, 1 + off
-            ax.plot([x0, x0, x1, x1], [y_annot - tip, y_annot, y_annot, y_annot - tip],
+            ax.plot([x0, x0, x1, x1],
+                    [y_annot - tip, y_annot, y_annot, y_annot - tip],
                     lw=1.2, color="black", clip_on=False)
             if lab:
                 ax.text((x0 + x1) / 2, y_annot + 0.02, lab,
@@ -387,237 +435,192 @@ def make_fig4_part2(data: dict) -> plt.Figure:
     return fig
 
 
-def make_fig5(data: dict) -> plt.Figure:
-    """Fig 5: NP — CS+/CS- selective blocking."""
-    df = data["fig5"].copy()
-    odtest_col = _odtest_col(df)
+# ══════════════════════════════════════════════════════════════════════════════
+# SUPPLEMENTARY FIGURES
+# ══════════════════════════════════════════════════════════════════════════════
 
-    if "Para" in df.columns and df["Para"].nunique() > 1:
-        para_order = sorted(df["Para"].unique())
-        brackets = {
-            "CS+_Bloc": [
-                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "n.s"),
-                ("ShiXIIIxVT43924", "CSxVT43924", 1.0, "n.s"),
-                ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
-            ],
-            "CS-_Bloc": [
-                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "*"),
-                ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
-                ("ShiXIIIxCS", "CSxVT43924", 1.3, "n.s"),
-            ],
-        }
-        return _faceted_jitter(
-            df, "Para", para_order, brackets,
-            ncols=len(para_order),
-            figsize=(5 * len(para_order), 6),
-            ylim=(-0.3, 1.6),
-            ylabel="Corrected Performance Index (PI)",
-            odtest_col=odtest_col,
-        )
-
-    fig, ax = plt.subplots(figsize=(6, 6))
-    jitter_boxplot(
-        ax, df, "Genotype", "IP", GENOTYPE_ORDER,
-        hue=odtest_col if odtest_col in df.columns else None,
-        hue_palette={"OvOB": "black", "BvOB": "red"},
-        hue_markers={"OvOB": "o", "BvOB": "^"},
-        ylim=(-0.3, 1.6),
-        ylabel="Corrected Performance Index (PI)",
-    )
-    fig.tight_layout()
-    return fig
-
-
-def make_fig_full(data: dict) -> plt.Figure:
-    """Full Behaviour figure: all 6 paradigms in a 3×2 panel grid."""
-    df = data["full_behaviour"].copy()
-    para_order = [
-        "Differential Conditioning",
-        "Negative Featuring",
-        "Negative Patterning",
-        "Positive Featuring",
-        "Positive Patterning",
-        "Similar Stimuli",
-    ]
-    brackets = {
-        "Differential Conditioning": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
-        ],
-        "Negative Featuring": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.5, "*"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.7, "**"),
-        ],
-        "Negative Patterning": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.8, "*"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 0.9, "*"),
-        ],
-        "Positive Featuring":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
-        "Positive Patterning": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.3, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.4, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s"),
-        ],
-        "Similar Stimuli": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.2, "n.s"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 1.3, "n.s"),
-            ("ShiXIIIxCS", "CSxVT43924", 1.4, "n.s"),
-        ],
-    }
-    return _faceted_jitter(
-        df, "Para", para_order, brackets,
-        ncols=2, figsize=(12, 15),
-        ylim=(-0.3, 2.0),
-        ylabel="Relative Performance Index (PI)",
-    )
-
-
-# ── Model figures ──────────────────────────────────────────────────────────────
-
-def _viridis_palette(levels) -> dict:
-    """Map sorted levels to viridis colors."""
-    colors = plt.cm.viridis(np.linspace(0.1, 0.9, len(levels)))
-    return {lv: tuple(c) for lv, c in zip(levels, colors)}
-
-
-def _model_boxplot_by_cycle(df, title) -> plt.Figure:
-    """Grouped boxplot: x=Protocol, hue=NbCycles (viridis)."""
-    proto_col = "Protocol"
-    cycle_col = "NbCycles" if "NbCycles" in df.columns else "Cycle"
-    df[cycle_col] = df[cycle_col].astype(str)
-    proto_order = [p for p in ["DC", "NF", "NP", "PF", "PP"]
-                   if p in df[proto_col].unique()]
-    cycle_order = sorted(df[cycle_col].unique(),
-                         key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
-    palette = _viridis_palette(cycle_order)
-
-    fig, ax = plt.subplots(figsize=(10, 6))
-    sns.boxplot(
-        ax=ax, data=df, x=proto_col, y="IP", hue=cycle_col,
-        order=proto_order, hue_order=cycle_order,
-        palette=palette, fill=False, width=0.6, fliersize=0, linewidth=1.5,
-    )
-    ax.axhline(0, color="red", linestyle=":", linewidth=2)
-    ax.set_title(title, fontsize=13)
-    ax.set_ylabel("Learning Index (LI)")
-    ax.set_xlabel("Protocol")
-    ax.legend(title="Cycles", loc="upper right", fontsize=10)
-    apply_theme(ax)
-    fig.tight_layout()
-    return fig
-
-
-def make_model_kc_activity(data: dict) -> plt.Figure:
-    """Model: KC-level performance across protocols and training repetitions."""
-    return _model_boxplot_by_cycle(
-        data["model_kc"].copy(),
-        "Effect of KC activity through trial repetition",
-    )
-
-
-def make_model_blocked_apl(data: dict) -> plt.Figure:
-    """Model: performance when APL is blocked."""
+def make_supp1(data: dict) -> plt.Figure:
+    """Supp 1 — Traditional model across cycles (no KC activity modulation)."""
     return _model_boxplot_by_cycle(
         data["model_blocked"].copy(),
-        "KC activity through trial repetition — APL blocked",
+        "Supp 1 — Gradual acquisition test: traditional model (no KC modulation)",
     )
 
 
-def make_model_comp_protocols(data: dict) -> plt.Figure:
-    """Model: normal vs APL-blocked comparison at 5 cycles, all protocols."""
-    df = data["model_comp"].copy()
-    cycle_col = "NbCycles" if "NbCycles" in df.columns else "Cycle"
+def make_supp2(data: dict) -> plt.Figure:
+    """Supp 2 — CS– avoidance reduction across training cycles."""
+    df = data["model_kc"].copy()
+    col = "CS_min_avoidance" if "CS_min_avoidance" in df.columns else "NormIP"
+    return _model_boxplot_by_cycle(
+        df,
+        "Supp 2 — CS– avoidance reduction across training cycles",
+        y_col=col,
+    )
 
-    # Filter to last (highest) cycle
-    vals = sorted(df[cycle_col].unique(),
-                  key=lambda s: int("".join(filter(str.isdigit, str(s))) or "0"))
-    df = df[df[cycle_col] == vals[-1]]
 
-    proto_order = [p for p in ["DC", "NF", "NP", "PF", "PP"]
-                   if p in df["Protocol"].unique()]
-    cond_order = [c for c in ["Control", "APL blocked"]
-                  if c in df["Condition"].unique()]
+def make_supp3(data: dict) -> plt.Figure:
+    """Supp 3 — Reversal learning (placeholder — simulation data pending)."""
+    return _placeholder_fig(
+        "Supp Fig 3 — Reversal learning\n\n"
+        "Simulation data not yet available.\n"
+        "Expected: model output comparing reversal\n"
+        "performance with and without APL modulation."
+    )
+
+
+def make_supp4(data: dict) -> plt.Figure:
+    """Supp 4 — PF / PP behavioural (top) and simulated comparison (bottom)."""
+    df_beh = data["fig2"].copy()
+    df_beh = df_beh[df_beh["Para"].isin(["Positive Featuring", "Positive Patterning"])]
+    beh_order = ["Positive Featuring", "Positive Patterning"]
+    beh_brackets = {
+        "Positive Featuring":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
+        "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")],
+    }
+
+    df_mod = data["model_comp"].copy()
+    df_mod = df_mod[df_mod["Protocol"].isin(["PF", "PP"])]
+    cyc_col = "NbCycles"
+    max_cyc = sorted(df_mod[cyc_col].unique(),
+                     key=lambda s: int("".join(filter(str.isdigit, str(s))) or "0"))[-1]
+    df_mod = df_mod[df_mod[cyc_col] == max_cyc]
+    cond_order = [c for c in ["Control", "Inhibited APL"]
+                  if c in df_mod["Condition"].unique()]
     if not cond_order:
-        cond_order = sorted(df["Condition"].unique())
-    cond_palette = dict(zip(cond_order, ["#404040", "#cc0000"]))
+        cond_order = sorted(df_mod["Condition"].unique())
+    cond_palette = {"Control": "#404040", "Inhibited APL": "#cc0000"}
 
-    fig, axes = plt.subplots(1, len(proto_order),
-                             figsize=(4 * len(proto_order), 6), sharey=True)
-    axes = np.array(axes).flatten()
+    fig, axes = plt.subplots(2, 2, figsize=(10, 10), sharey="row")
 
-    for ax, proto in zip(axes, proto_order):
-        sub = df[df["Protocol"] == proto]
+    for ax, para in zip(axes[0], beh_order):
+        sub = df_beh[df_beh["Para"] == para]
+        col = _odtest_col(sub)
+        jitter_boxplot(
+            ax, sub, "Genotype", "IP", GENOTYPE_ORDER,
+            hue=col if col in sub.columns else None,
+            hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
+            ylim=(-0.3, 2.0),
+            ylabel="Performance Index (PI)" if ax is axes[0][0] else "",
+        )
+        ax.set_title(para, fontsize=11)
+        for x1, x2, y, label in beh_brackets.get(para, []):
+            draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
+    _odtest_legend(axes[0][-1], df_beh, _odtest_col(df_beh))
+
+    for ax, proto in zip(axes[1], ["PF", "PP"]):
+        sub = df_mod[df_mod["Protocol"] == proto]
         sns.boxplot(
             ax=ax, data=sub, x="Condition", y="IP",
             order=cond_order, hue="Condition", hue_order=cond_order,
-            palette=cond_palette, fill=False, legend=False,
-            width=0.6, fliersize=0, linewidth=1.5,
+            palette={c: cond_palette.get(c, "#808080") for c in cond_order},
+            fill=False, legend=False, width=0.6, fliersize=0, linewidth=1.5,
         )
         ax.axhline(0, color="red", linestyle=":", linewidth=2)
-        ax.set_title(f"Simulated {proto}", fontsize=12)
+        ax.set_title(f"Simulated {proto}", fontsize=11)
         ax.set_ylim(-310, 310)
-        ax.set_ylabel("Learning Index (LI)" if ax is axes[0] else "")
+        ax.set_ylabel("Learning Index (LI)" if ax is axes[1][0] else "")
         ax.set_xlabel("")
+        apply_theme(ax)
+
+    fig.tight_layout(w_pad=0.3, h_pad=1.0)
+    return fig
+
+
+def make_supp5(data: dict) -> plt.Figure:
+    """Supp 5 — APL engagement conditions: never / always / CS– specific."""
+    datasets = [
+        (data["model_blocked"].copy(),      "APL never engaged"),
+        (data["model_kc"].copy(),           "APL always engaged"),
+        (data["model_csplus_blocl"].copy(), "APL specifically during CS–"),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(24, 6), sharey=True)
+    for ax, (df, title) in zip(axes, datasets):
+        proto_col = "Protocol"
+        cycle_col = "NbCycles" if "NbCycles" in df.columns else "Cycle"
+        df[cycle_col] = df[cycle_col].astype(str)
+        proto_order = [p for p in ["DC", "NF", "NP", "PF", "PP"]
+                       if p in df[proto_col].unique()]
+        cycle_order = sorted(df[cycle_col].unique(),
+                             key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
+        palette = _viridis_palette(cycle_order)
+        sns.boxplot(
+            ax=ax, data=df, x=proto_col, y="IP", hue=cycle_col,
+            order=proto_order, hue_order=cycle_order,
+            palette=palette, fill=False, width=0.6, fliersize=0, linewidth=1.5,
+        )
+        ax.axhline(0, color="red", linestyle=":", linewidth=2)
+        ax.set_title(title, fontsize=12)
+        ax.set_xlabel("Protocol")
+        ax.set_ylabel("Learning Index (LI)" if ax is axes[0] else "")
+        ax.legend(title="Cycles", loc="upper right", fontsize=9)
+        apply_theme(ax)
+    fig.tight_layout(w_pad=0.3)
+    return fig
+
+
+def make_supp6(data: dict) -> plt.Figure:
+    """Supp 6 — Alternative hypotheses b/c/d (hypothesis-a data pending)."""
+    # Panels b/c/d come from CSplusCS-Block at the highest NbCycles
+    df_cs = data["model_cs_sel"].copy()
+    cyc_col = "NbCycles" if "NbCycles" in df_cs.columns else "Cycle"
+    df_cs[cyc_col] = df_cs[cyc_col].astype(str)
+    max_cyc = sorted(df_cs[cyc_col].unique(),
+                     key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))[-1]
+    df_cs = df_cs[df_cs[cyc_col] == max_cyc]
+
+    panels = [
+        ("Both",    "b — APL inhibited during CS+ and CS–"),
+        ("CS plus", "c — APL inhibited during CS+ only"),
+        ("CS min",  "d — APL inhibited during CS– only"),
+    ]
+    proto_order = [p for p in ["DC", "NF", "NP", "PF", "PP"]
+                   if p in df_cs["Protocol"].unique()]
+
+    fig, axes = plt.subplots(1, 4, figsize=(20, 6), sharey=True)
+
+    # Panel a: placeholder
+    axes[0].text(0.5, 0.5,
+                 "a — Two opposing memory traces\n(simulation data pending)",
+                 ha="center", va="center", fontsize=10, transform=axes[0].transAxes,
+                 bbox=dict(boxstyle="round,pad=0.4", facecolor="#f5f5f5",
+                           edgecolor="#cccccc"))
+    axes[0].set_axis_off()
+
+    for ax, (cond, title) in zip(axes[1:], panels):
+        sub = df_cs[df_cs["Condition"] == cond]
+        sns.boxplot(
+            ax=ax, data=sub, x="Protocol", y="IP",
+            order=proto_order, hue="Protocol", hue_order=proto_order,
+            palette={p: "#606060" for p in proto_order},
+            fill=False, legend=False, width=0.6, fliersize=0, linewidth=1.5,
+        )
+        ax.axhline(0, color="red", linestyle=":", linewidth=2)
+        ax.set_title(title, fontsize=11)
+        ax.set_ylabel("Learning Index (LI)" if ax is axes[1] else "")
+        ax.set_xlabel("Protocol")
+        ax.set_ylim(-310, 310)
         apply_theme(ax)
 
     fig.tight_layout(w_pad=0.3)
     return fig
 
 
-def make_model_cs_selectivity(data: dict) -> plt.Figure:
-    """Model: CS+/CS- selective APL inhibition on NP at 5 cycles."""
-    df = data["model_cs_sel"].copy()
-
-    if "Protocol" in df.columns:
-        nps = df[df["Protocol"] == "NP"]
-        if not nps.empty:
-            df = nps
-
-    cycle_col = "NbCycles" if "NbCycles" in df.columns else "Cycle"
-    vals = sorted(df[cycle_col].unique(),
-                  key=lambda s: int("".join(filter(str.isdigit, str(s))) or "0"))
-    df = df[df[cycle_col] == vals[-1]]
-
-    cond_order = [c for c in ["CS min", "CS plus", "Both"]
-                  if c in df["Condition"].unique()]
-    if not cond_order:
-        cond_order = sorted(df["Condition"].unique())
-    cond_palette = {"CS min": "#404040", "CS plus": "#cc0000", "Both": "#a0a0a0"}
-
-    fig, ax = plt.subplots(figsize=(7, 6))
-    sns.boxplot(
-        ax=ax, data=df, x="Condition", y="IP",
-        order=cond_order, hue="Condition", hue_order=cond_order,
-        palette={c: cond_palette.get(c, "#808080") for c in cond_order},
-        fill=False, legend=False, width=0.6, fliersize=0, linewidth=1.5,
-    )
-    ax.axhline(0, color="red", linestyle=":", linewidth=2)
-    ax.set_title("Simulated selective APL inhibition — NP", fontsize=13)
-    ax.set_xlabel("APL inhibition phase")
-    ax.set_ylabel("Learning Index (LI)")
-    ax.set_ylim(-310, 310)
-    apply_theme(ax)
-    fig.tight_layout()
-    return fig
-
-
 # ── Figure registry ────────────────────────────────────────────────────────────
 
 FIGURES: dict = {
-    "fig1_main":             make_fig1_main,
-    "fig1_alt":              make_fig1_alt,
-    "fig2_main":             make_fig2_main,
-    "fig2_alt":              make_fig2_alt,
-    "fig3_part1":            make_fig3_part1,
-    "fig3_part1_1C":         make_fig3_part1_1C,
-    "fig3_part2":            make_fig3_part2,
-    "fig4_part1":            make_fig4_part1,
-    "fig4_part2":            make_fig4_part2,
-    "fig5":                  make_fig5,
-    "fig_full":              make_fig_full,
-    "model_kc_activity":     make_model_kc_activity,
-    "model_blocked_apl":     make_model_blocked_apl,
-    "model_comp_protocols":  make_model_comp_protocols,
-    "model_cs_selectivity":  make_model_cs_selectivity,
+    # Main figures
+    "fig1a":  make_fig1a,
+    "fig1b":  make_fig1b,
+    "fig2":   make_fig2,
+    "fig3":   make_fig3,
+    "fig4a":  make_fig4a,
+    "fig4b":  make_fig4b,
+    "fig5":   make_fig5,
+    # Supplementary figures
+    "supp1":  make_supp1,
+    "supp2":  make_supp2,
+    "supp3":  make_supp3,
+    "supp4":  make_supp4,
+    "supp5":  make_supp5,
+    "supp6":  make_supp6,
 }
