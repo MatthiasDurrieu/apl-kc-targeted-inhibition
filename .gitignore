@@ -63,6 +63,9 @@ build/
 # OS
 .DS_Store
 
+# Generated figures
+figures/
+
 # Claude Code
 CLAUDE.md
 .claude/
