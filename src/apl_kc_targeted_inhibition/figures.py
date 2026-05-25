@@ -41,7 +41,7 @@ def load_all_data(data_dir: Path) -> dict:
     data_dir = Path(data_dir)
     xl = pd.ExcelFile(data_dir / "FigArt2.xlsx")
     return {
-        "fig1":           _clean(xl.parse("Fig1")),
+        "fig1":           _clean(xl.parse("Fig1 (2)")),
         "fig2":           _clean(xl.parse("Fig2")),
         "fig3":           _clean(xl.parse("Fig3")),
         "fig3_2":         _clean(xl.parse("Fig3_2")),
@@ -132,6 +132,8 @@ def make_fig1_alt(data: dict) -> plt.Figure:
     para_order = ["Differential Conditioning", "Negative Patterning"]
     brackets = {
         "Differential Conditioning": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s"),
             ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
         ],
         "Negative Patterning": [
@@ -142,7 +144,7 @@ def make_fig1_alt(data: dict) -> plt.Figure:
     return _faceted_jitter(
         df, "Para", para_order, brackets,
         ncols=2, figsize=(10, 6),
-        ylim=(-0.3, 1.8),
+        ylim=(-0.3, 2.0),
         ylabel="Relative Performance Index (PI)",
     )
 
@@ -165,8 +167,16 @@ def make_fig2_alt(data: dict) -> plt.Figure:
     df = df[df["Para"] != "Positive Featuring"]
     para_order = ["Similar Stimuli", "Positive Patterning"]
     brackets = {
-        "Similar Stimuli":    [("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s")],
-        "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.3, "n.s")],
+        "Similar Stimuli": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.0, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
+        ],
+        "Positive Patterning": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.1, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.2, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.3, "n.s"),
+        ],
     }
     return _faceted_jitter(
         df, "Para", para_order, brackets,
@@ -185,7 +195,11 @@ def make_fig3_part1(data: dict) -> plt.Figure:
     df[cyc_col] = df[cyc_col].astype(str)
     cycle_order = sorted(df[cyc_col].unique())
     brackets = {
-        cycle_order[0]: [("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s")],
+        cycle_order[0]: [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
+        ],
     }
     if len(cycle_order) > 1:
         brackets[cycle_order[-1]] = [
@@ -215,6 +229,8 @@ def make_fig3_part1_1C(data: dict) -> plt.Figure:
         ylim=(-0.3, 2.0),
         ylabel="Relative Performance Index (PI)",
     )
+    draw_bracket(ax, GENOTYPE_ORDER, "ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s")
+    draw_bracket(ax, GENOTYPE_ORDER, "ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s")
     draw_bracket(ax, GENOTYPE_ORDER, "ShiXIIIxCS", "CSxVT43924", 1.6, "n.s")
     ax.set_title(f"APL silencing — NF {cycle_vals[0]}", fontsize=12)
     fig.tight_layout()
@@ -234,6 +250,8 @@ def make_fig3_part2(data: dict) -> plt.Figure:
             ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
         ],
         "CSplus_Bloc": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.0, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "n.s"),
             ("ShiXIIIxCS", "CSxVT43924", 1.2, "n.s"),
         ],
     }
@@ -303,13 +321,14 @@ def make_fig4_part2(data: dict) -> plt.Figure:
     """Fig 4 Pt 2: D2 receptor RNAi — NF across cycle repetitions."""
     df = data["d2"].copy()
     if "Para" in df.columns:
-        nf = df[df["Para"].isin(["Negative Featuring", "NF"])]
+        nf = df[df["Para"] == "NegativeFeaturing"]
         if not nf.empty:
             df = nf
 
     cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
     df[cyc_col] = df[cyc_col].astype(str)
-    cycle_order = sorted(df[cyc_col].unique())
+    cycle_order = sorted(df[cyc_col].unique(),
+                         key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
     geno_order = [g for g in _D2_GENOTYPE_ORDER if g in df["Genotype"].unique()]
     palette = {k: _D2_FILLS.get(k, "#c0c0c0") for k in geno_order}
 
@@ -327,15 +346,34 @@ def make_fig4_part2(data: dict) -> plt.Figure:
         jitter=0.12, size=4, alpha=0.75, linewidth=0.4,
     )
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
-    ax.set_ylim(-0.7, 2.0)
+    ax.set_ylim(-0.7, 2.2)
     ax.set_ylabel("Corrected Performance Index (PI)")
     ax.set_xlabel("Number of cycles")
 
-    # Deduplicate the legend produced by double stripplot/boxplot calls
-    handles, labels = ax.get_legend_handles_labels()
+    # Deduplicate legend and move out of plot area
+    handles, labels_leg = ax.get_legend_handles_labels()
     n = len(geno_order)
-    ax.legend(handles[:n], labels[:n], title="Genotype", loc="upper left", fontsize=10)
+    ax.legend(handles[:n], labels_leg[:n], title="Genotype", loc="upper right", fontsize=9)
     apply_theme(ax)
+
+    # Cross-cycle significance brackets (x-positions use seaborn's linspace dodge)
+    # seaborn places n boxes from -width/2 to +width/2 → step = width/(n-1)
+    if len(cycle_order) == 2:
+        offsets = np.linspace(-0.3, 0.3, len(geno_order))
+        dodge_offsets = {g: offsets[i] for i, g in enumerate(geno_order)}
+        y_annot = 1.9
+        tip = 0.06
+        for geno, lab in [("26001xCS", ""), ("CSxVT43924", "**"), ("50621xCS", "")]:
+            if geno not in dodge_offsets:
+                continue
+            off = dodge_offsets[geno]
+            x0, x1 = 0 + off, 1 + off
+            ax.plot([x0, x0, x1, x1], [y_annot - tip, y_annot, y_annot, y_annot - tip],
+                    lw=1.2, color="black", clip_on=False)
+            if lab:
+                ax.text((x0 + x1) / 2, y_annot + 0.02, lab,
+                        ha="center", va="bottom", fontsize=14)
+
     fig.tight_layout()
     return fig
 
@@ -347,8 +385,20 @@ def make_fig5(data: dict) -> plt.Figure:
 
     if "Para" in df.columns and df["Para"].nunique() > 1:
         para_order = sorted(df["Para"].unique())
+        brackets = {
+            "CS+_Bloc": [
+                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "n.s"),
+                ("ShiXIIIxVT43924", "CSxVT43924", 1.0, "n.s"),
+                ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
+            ],
+            "CS-_Bloc": [
+                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "*"),
+                ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
+                ("ShiXIIIxCS", "CSxVT43924", 1.3, "n.s"),
+            ],
+        }
         return _faceted_jitter(
-            df, "Para", para_order, {},
+            df, "Para", para_order, brackets,
             ncols=len(para_order),
             figsize=(5 * len(para_order), 6),
             ylim=(-0.3, 1.6),
@@ -381,7 +431,11 @@ def make_fig_full(data: dict) -> plt.Figure:
         "Similar Stimuli",
     ]
     brackets = {
-        "Differential Conditioning": [("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s")],
+        "Differential Conditioning": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.4, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.5, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
+        ],
         "Negative Featuring": [
             ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.5, "*"),
             ("ShiXIIIxVT43924", "CSxVT43924", 1.7, "**"),
@@ -391,8 +445,16 @@ def make_fig_full(data: dict) -> plt.Figure:
             ("ShiXIIIxVT43924", "CSxVT43924", 0.9, "*"),
         ],
         "Positive Featuring":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
-        "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")],
-        "Similar Stimuli":     [("ShiXIIIxCS", "CSxVT43924", 1.4, "n.s")],
+        "Positive Patterning": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.3, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.4, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s"),
+        ],
+        "Similar Stimuli": [
+            ("ShiXIIIxCS", "ShiXIIIxVT43924", 1.2, "n.s"),
+            ("ShiXIIIxVT43924", "CSxVT43924", 1.3, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.4, "n.s"),
+        ],
     }
     return _faceted_jitter(
         df, "Para", para_order, brackets,
@@ -425,7 +487,7 @@ def _model_boxplot_by_cycle(df, title) -> plt.Figure:
     sns.boxplot(
         ax=ax, data=df, x=proto_col, y="IP", hue=cycle_col,
         order=proto_order, hue_order=cycle_order,
-        palette=palette, width=0.6, fliersize=0, linewidth=1.2,
+        palette=palette, fill=False, width=0.6, fliersize=0, linewidth=1.5,
     )
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_title(title, fontsize=13)
@@ -480,8 +542,8 @@ def make_model_comp_protocols(data: dict) -> plt.Figure:
         sns.boxplot(
             ax=ax, data=sub, x="Condition", y="IP",
             order=cond_order, hue="Condition", hue_order=cond_order,
-            palette=cond_palette, legend=False,
-            width=0.6, fliersize=0, linewidth=1.2,
+            palette=cond_palette, fill=False, legend=False,
+            width=0.6, fliersize=0, linewidth=1.5,
         )
         ax.axhline(0, color="red", linestyle=":", linewidth=2)
         ax.set_title(f"Simulated {proto}", fontsize=12)
@@ -519,7 +581,7 @@ def make_model_cs_selectivity(data: dict) -> plt.Figure:
         ax=ax, data=df, x="Condition", y="IP",
         order=cond_order, hue="Condition", hue_order=cond_order,
         palette={c: cond_palette.get(c, "#808080") for c in cond_order},
-        legend=False, width=0.6, fliersize=0, linewidth=1.2,
+        fill=False, legend=False, width=0.6, fliersize=0, linewidth=1.5,
     )
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_title("Simulated selective APL inhibition — NP", fontsize=13)
