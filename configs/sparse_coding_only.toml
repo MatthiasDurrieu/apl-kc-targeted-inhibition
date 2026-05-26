@@ -1,0 +1,36 @@
+# Sparse coding only — APL provides sparse KC representations but NO targeted
+# inhibition.  KC synaptic weights never change during CS− (cr_cs_minus=0).
+# Tests whether sparse coding alone is sufficient to solve complex paradigms.
+
+[glomeruli]
+gl = 49
+pn_per_gl = 3
+n_gl = 0.69
+compound_spike_t = 0.40
+
+[ss_odor]
+pa = 0.8
+ss_odor_mode = "synthetic"
+
+[mushroom_body]
+n_kc = 2000
+connect = 0.043
+
+[apl]
+papl_test = 6.0      # APL sparse coding preserved
+papl_cs_minus = 6.0
+papl_cs_plus = 5.5
+spike_threshold = 1.2
+apl_inhib = 0.0
+cr_apl = 0.0
+
+[learning]
+lr_cs_plus = 1.0
+cr_cs_minus = 0.0    # no KC synaptic weight depression — targeted inhibition removed
+cr_cs_plus = 0.1
+lr_cs_minus = 0.0
+
+[simulation]
+cycles = 5
+trials = 100
+n_jobs = -1

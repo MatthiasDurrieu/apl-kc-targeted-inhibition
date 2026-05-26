@@ -1,0 +1,39 @@
+# APL only during CS+ — APL engaged during CS+ but silenced during CS−.
+# This is the reverse of the default: sparse coding applies during CS+ (fewer KCs
+# fire, weaker MBON depression per cycle), but no APL during CS− means no
+# targeted KC inhibition and dense KC activity for the unpaired odor.
+# Expected: DC weakened, NF cannot improve across cycles (no targeted inhibition),
+#           NP cannot be solved.
+
+[glomeruli]
+gl = 49
+pn_per_gl = 3
+n_gl = 0.69
+compound_spike_t = 0.40
+
+[ss_odor]
+pa = 0.8
+ss_odor_mode = "synthetic"
+
+[mushroom_body]
+n_kc = 2000
+connect = 0.043
+
+[apl]
+papl_test = 1.0      # testing without APL (same as CS− condition)
+papl_cs_minus = 1.0  # no APL during CS− → dense, non-selective KC activity
+papl_cs_plus = 6.0   # strong APL during CS+ → sparse KC activity
+spike_threshold = 1.2
+apl_inhib = 0.0
+cr_apl = 0.0
+
+[learning]
+lr_cs_plus = 1.0
+cr_cs_minus = 0.0    # no targeted inhibition (APL absent during CS−)
+cr_cs_plus = 0.1
+lr_cs_minus = 0.0
+
+[simulation]
+cycles = 5
+trials = 100
+n_jobs = -1

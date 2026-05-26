@@ -1,0 +1,40 @@
+# APL always engaged — APL at full strength during BOTH CS+ and CS−.
+# In the default model APL is partially reduced during CS+ (papl_cs_plus=5.5)
+# because shock drives dopamine that suppresses APL.  Here we remove that
+# differential: same sparse coding during CS+ and CS−.
+# Targeted inhibition during CS− is preserved (cr_cs_minus=0.3).
+# Expected: DC reduced (fewer KCs fire during CS+→less MBON learning per cycle),
+#           NF and NP should still be solvable via targeted inhibition.
+
+[glomeruli]
+gl = 49
+pn_per_gl = 3
+n_gl = 0.69
+compound_spike_t = 0.40
+
+[ss_odor]
+pa = 0.8
+ss_odor_mode = "synthetic"
+
+[mushroom_body]
+n_kc = 2000
+connect = 0.043
+
+[apl]
+papl_test = 6.0
+papl_cs_minus = 6.0
+papl_cs_plus = 6.0   # same strong APL during CS+ as CS− (no differential)
+spike_threshold = 1.2
+apl_inhib = 0.0
+cr_apl = 0.0
+
+[learning]
+lr_cs_plus = 1.0
+cr_cs_minus = 0.3    # targeted inhibition during CS− preserved
+cr_cs_plus = 0.1
+lr_cs_minus = 0.0
+
+[simulation]
+cycles = 5
+trials = 100
+n_jobs = -1

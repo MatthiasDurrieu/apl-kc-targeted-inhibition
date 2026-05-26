@@ -1,0 +1,36 @@
+# Targeted inhibition only — APL divisive inhibition removed so KCs fire
+# densely, but the targeted KC synaptic weight depression (cr_cs_minus) is
+# preserved.  Tests whether targeted inhibition works without sparse coding.
+
+[glomeruli]
+gl = 49
+pn_per_gl = 3
+n_gl = 0.69
+compound_spike_t = 0.40
+
+[ss_odor]
+pa = 0.8
+ss_odor_mode = "synthetic"
+
+[mushroom_body]
+n_kc = 2000
+connect = 0.043
+
+[apl]
+papl_test = 1.0      # no APL sparse coding
+papl_cs_minus = 1.0
+papl_cs_plus = 1.0
+spike_threshold = 1.2
+apl_inhib = 0.0
+cr_apl = 0.0
+
+[learning]
+lr_cs_plus = 1.0
+cr_cs_minus = 0.3    # targeted KC inhibition preserved
+cr_cs_plus = 0.1
+lr_cs_minus = 0.0
+
+[simulation]
+cycles = 5
+trials = 100
+n_jobs = -1

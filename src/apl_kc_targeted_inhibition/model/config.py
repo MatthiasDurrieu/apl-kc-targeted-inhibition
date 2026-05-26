@@ -1,0 +1,71 @@
+"""SimConfig — typed parameter container loaded from model_config.toml."""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass, fields
+from pathlib import Path
+
+
+@dataclass
+class SimConfig:
+    # Glomeruli / PN
+    gl: int = 49
+    pn_per_gl: int = 3
+    n_gl: float = 0.69
+    compound_spike_t: float = 0.40
+
+    # SS odor
+    pa: float = 0.8
+    ss_odor_mode: str = "synthetic"
+
+    # Mushroom Body
+    n_kc: int = 2000
+    connect: float = 0.043
+
+    # APL
+    papl_test: float = 6.0
+    papl_cs_minus: float = 6.0
+    papl_cs_plus: float = 5.5
+    spike_threshold: float = 1.2
+    apl_inhib: float = 0.0
+    cr_apl: float = 0.0
+
+    # Learning
+    lr_cs_plus: float = 1.0
+    cr_cs_minus: float = 0.3    # KcCoef depression rate during CS− (targeted inhibition)
+    cr_cs_plus: float = 0.1     # KcCoef potentiation rate during CS+
+    cr_cs_plus_inhib: float = 0.0  # KcCoef depression rate during CS+ (APL active during CS+)
+    lr_cs_minus: float = 0.0
+
+    # MBON architecture
+    # "two"  : two MBONs, choice = Σ(MBON_app − MBON_av) × rKC
+    #          lr_cs_minus=0 → avoidance MBON never depressed (original R default)
+    #          lr_cs_minus>0 → avoidance MBON also depressed by CS−
+    # "one"  : single MBON, choice = Σ(MBON_app × rKC) only
+    mbon_mode: str = "two"
+
+    # Simulation
+    cycles: int = 5
+    trials: int = 100
+    n_jobs: int = -1
+
+    @property
+    def n_pn(self) -> int:
+        """Total PN count (gl * pn_per_gl)."""
+        return self.gl * self.pn_per_gl
+
+    @classmethod
+    def from_toml(cls, path: Path | str = "model_config.toml") -> "SimConfig":
+        path = Path(path)
+        with open(path, "rb") as f:
+            raw = tomllib.load(f)
+
+        # Flatten all sections into a single dict
+        flat: dict = {}
+        for value in raw.values():
+            if isinstance(value, dict):
+                flat.update(value)
+
+        known = {f.name for f in fields(cls)}
+        return cls(**{k: v for k, v in flat.items() if k in known})

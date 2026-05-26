@@ -1,0 +1,35 @@
+# Mushroom Body simulation configuration
+# All parameters from Durrieu et al. (2025), faithful to LearningModel_3_2_MBONS.R
+
+[glomeruli]
+gl = 49              # number of glomeruli (olfactory receptor neuron clusters)
+pn_per_gl = 3        # projection neurons per glomerulus
+n_gl = 0.69          # probability that a glomerulus is activated by an odor
+compound_spike_t = 0.40  # internal spike threshold used in CompoundGen binarisation
+
+[ss_odor]
+pa = 0.8             # P(GL active in OD2 | GL active in OD1) — controls odor similarity for SS paradigm
+ss_odor_mode = "synthetic"  # "synthetic" (CompoundGen) or "real" (DoOR receptor profiles)
+
+[mushroom_body]
+n_kc = 2000          # Kenyon Cell count (Aso et al., 2014)
+connect = 0.043      # PN→KC connection probability (~6.5 PNs per KC on average)
+
+[apl]
+papl_test = 6.0      # APL inhibition strength during test (no learning)
+papl_cs_minus = 6.0  # APL strength for CS− presentations
+papl_cs_plus = 5.5   # APL strength for CS+ presentations (weaker = more KC fire)
+spike_threshold = 1.2  # KC spike threshold; PAPL=6 + SpikeT=1.2 → ~8.8% KCs active
+apl_inhib = 0.0      # per-trial reduction in papl_cs_plus after CS+ (set >0 to activate)
+cr_apl = 0.0         # rate of APL_coef increase per active KC after CS−
+
+[learning]
+lr_cs_plus = 1.0     # MBON_approach depression rate for CS+ trials
+cr_cs_minus = 0.3    # KC synaptic weight depression rate for CS− trials (targeted inhibition)
+cr_cs_plus = 0.1     # KC synaptic weight potentiation rate for CS+ trials
+lr_cs_minus = 0.0    # MBON_avoidance depression rate for CS− trials (0 = inactive)
+
+[simulation]
+cycles = 5           # training repetitions per trial
+trials = 100         # number of simulated flies
+n_jobs = -1          # parallel workers (-1 = all CPU cores, 1 = serial)
