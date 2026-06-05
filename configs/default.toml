@@ -20,7 +20,7 @@ connect = 0.043
 [apl]
 papl_test = 6.0
 papl_cs_minus = 6.0
-papl_cs_plus = 5.5
+papl_cs_plus = 6.0
 spike_threshold = 1.2
 apl_inhib = 0.0
 cr_apl = 0.0

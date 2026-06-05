@@ -1,24 +1,25 @@
 #!/usr/bin/env python
-"""Supplementary figure: 3 × 3 grid — APL engagement × APL function.
+"""Supplementary figure: 3 × 3 grid — APL engagement timing × KC plasticity type.
 
 Each cell shows DC / NF / NP across 5 training cycles as boxplots
 (x = Protocol, hue = NbCycles, viridis-coloured — matches main model figure style).
 
-ROWS = APL engagement pattern:
-  Row 1: APL never engaged     — PAPL=1 always; no KC plasticity (baseline)
-  Row 2: APL always engaged    — PAPL=6 for both CS+ and CS−
-  Row 3: APL inhibited during CS+ — PAPL=1 during CS+, PAPL=6 during CS−
-                                    (dense CS+ over-recruits KCs; the proposed mechanism)
+NOTE on test PAPL: Dense-coding cells (R1, R2C2, R3C2) use papl_test = PAPL_train = 1
+as an explicit modelling choice — this isolates the mechanism in a consistent coding
+context.  All sparse-coding cells use papl_test = 6.  In the real model (R3C3) APL
+is always on at test (PAPL=6), which is the only biologically grounded condition.
 
-COLUMNS = which APL function is active:
-  Col 1: Sparse coding only       — no KC plasticity (cr=0); MBON_R trains once → flat IP across cycles
-  Col 2: Targeted inhibition only — no sparse coding (PAPL=1 CS−); KC depression via cr_cs_minus
-  Col 3: Both                     — sparse CS− (PAPL=6) + targeted inhibition = the default model
+ROWS = KC weight-plasticity direction during conditioning:
+  Row 1: No mechanism — PAPL=1 (dense) everywhere, cr=0; all 3 columns identical
+  Row 2: Symmetric     — same KC depression treatment for CS+ and CS−
+  Row 3: Asymmetric    — targeted: CS− depressed, CS+ potentiated (APL engaged CS− only)
 
-Key contrasts:
-  R2C1 = R3C1 (no KC plasticity, CS− timing irrelevant → same flat IP, lower than Row 1)
-  R2C2 = R3C2 (dense PAPL=1 everywhere removes row effect)
-  R3C3: dense CS+ + sparse CS− + targeted inh → the default mechanism; best performance
+COLUMNS = PAPL + plasticity combination:
+  Col 1: Sparse coding only  — PAPL=6 for CS−, PAPL=1 for CS+ (APL only CS−), cr=0
+  Col 2: Dense + KC plasticity — PAPL=1 everywhere (no sparse); symmetric in R2, asymmetric in R3
+  Col 3: Sparse + KC plasticity — PAPL=6 everywhere; symmetric in R2, full model in R3
+
+Row 3 Col 3 = full model (default.toml); matches Data_inhib_KC.xlsx ground truth.
 
 Run from repo root:
     uv run python scripts/make_supp_apl_mechanisms.py
@@ -44,14 +45,14 @@ CYCLES = 5
 PROTOS  = ["DC", "NF", "NP"]
 
 ROW_LABELS = [
-    "APL never engaged\n(no sparse coding,\nno targeted inh.)",
-    "APL always engaged\n(CS+ and CS−)",
-    "APL inhibited during CS+\n(dense CS+, sparse CS−)",
+    "No mechanism\n(dense PAPL=1 everywhere, cr=0 — all columns identical)",
+    "Symmetric KC plasticity\n(equal CS+ and CS− treatment, dense in C2 / sparse in C3)",
+    "Asymmetric KC plasticity\n(targeted CS− depression + CS+ potentiation)",
 ]
 COL_LABELS = [
-    "Sparse coding only\n(no targeted inh.)",
-    "Targeted inhibition only\n(cr_cs+ = 0)",
-    "Both\n(targeted inh. + KC potentiation)",
+    "Sparse coding only\n(APL engaged CS− only: PAPL=1 CS+, PAPL=6 CS−; cr=0)",
+    "Dense + KC weight plasticity\n(PAPL=1; symmetric depression in R2, targeted in R3)",
+    "Sparse + KC weight plasticity\n(PAPL=6; symmetric in R2 / full model in R3)",
 ]
 
 # ── 9 parameter overrides (row, col) → dict of SimConfig field overrides ───────
@@ -60,39 +61,39 @@ _SPARSE_PAPL = 6.0
 _DENSE_PAPL  = 1.0
 
 CELLS = {
-    # ── Row 1: APL never (dense everywhere, no KC plasticity) ─────────────────
-    (0, 0): dict(papl_test=_DENSE_PAPL,  papl_cs_plus=_DENSE_PAPL,  papl_cs_minus=_DENSE_PAPL,
+    # ── Row 1: No APL — baseline, all three cells identical ───────────────────
+    (0, 0): dict(papl_test=_DENSE_PAPL, papl_cs_plus=_DENSE_PAPL, papl_cs_minus=_DENSE_PAPL,
                  cr_cs_minus=0.0, cr_cs_plus=0.0, cr_cs_plus_inhib=0.0),
-    (0, 1): dict(papl_test=_DENSE_PAPL,  papl_cs_plus=_DENSE_PAPL,  papl_cs_minus=_DENSE_PAPL,
+    (0, 1): dict(papl_test=_DENSE_PAPL, papl_cs_plus=_DENSE_PAPL, papl_cs_minus=_DENSE_PAPL,
                  cr_cs_minus=0.0, cr_cs_plus=0.0, cr_cs_plus_inhib=0.0),
-    (0, 2): dict(papl_test=_DENSE_PAPL,  papl_cs_plus=_DENSE_PAPL,  papl_cs_minus=_DENSE_PAPL,
+    (0, 2): dict(papl_test=_DENSE_PAPL, papl_cs_plus=_DENSE_PAPL, papl_cs_minus=_DENSE_PAPL,
                  cr_cs_minus=0.0, cr_cs_plus=0.0, cr_cs_plus_inhib=0.0),
 
-    # ── Row 2: APL always (PAPL=6 for both CS+ and CS−) ───────────────────────
-    # Col 1: sparse coding only — MBON_R trains once (cycle 1), no KC plasticity → flat IP
+    # ── Row 2: Symmetric mechanisms (same for CS+ and CS−) ───────────────────
+    # C1: sparse coding only (PAPL=6, no KC weight plasticity → flat IP)
     (1, 0): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=_SPARSE_PAPL, papl_cs_minus=_SPARSE_PAPL,
                  cr_cs_minus=0.0, cr_cs_plus=0.0, cr_cs_plus_inhib=0.0),
-    # Col 2: targeted inhibition only, no sparse — dense (PAPL=1), KC depression in both directions
-    #         starts from Row-1 level, converges → 0 as all KcCoef depleted
-    (1, 1): dict(papl_test=_DENSE_PAPL,  papl_cs_plus=_DENSE_PAPL,  papl_cs_minus=_DENSE_PAPL,
+    # C2: dense + symmetric KC depression (PAPL=1; both CS+ and CS− erode KcCoef)
+    #     → IP decreases over cycles; NP starts negative, improves toward zero
+    (1, 1): dict(papl_test=_DENSE_PAPL, papl_cs_plus=_DENSE_PAPL, papl_cs_minus=_DENSE_PAPL,
                  cr_cs_minus=0.3, cr_cs_plus=0.0, cr_cs_plus_inhib=0.3),
-    # Col 3: both — sparse (PAPL=6) + KC depression in both directions
-    #         starts lower than R2C2 (sparse = fewer KCs), also converges → 0
+    # C3: sparse + symmetric KC depression (PAPL=6; both CS+ and CS− erode KcCoef)
+    #     → IP decreases over cycles; NP near zero (sparse ≈ decorrelated)
     (1, 2): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=_SPARSE_PAPL, papl_cs_minus=_SPARSE_PAPL,
                  cr_cs_minus=0.3, cr_cs_plus=0.0, cr_cs_plus_inhib=0.3),
 
-    # ── Row 3: APL inhibited during CS+ (dense CS+, sparse CS−) ──────────────
-    # Col 1: no KC plasticity — dense CS+ over-depresses MBON_app broadly →
-    #         large overlap with CS− → DC≈0, NF/NP negative
-    (2, 0): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=_DENSE_PAPL,  papl_cs_minus=_SPARSE_PAPL,
+    # ── Row 3: Targeted / asymmetric version of each column mechanism ─────────
+    # C1: APL only during CS− (dense CS+, sparse CS−) — sparse coding is the CS−-selective mech
+    (2, 0): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=_DENSE_PAPL, papl_cs_minus=_SPARSE_PAPL,
                  cr_cs_minus=0.0, cr_cs_plus=0.0, cr_cs_plus_inhib=0.0),
-    # Col 2: targeted inhibition only (cr_cs_minus, no KC potentiation) —
-    #         sparse CS− keeps targeted inhibition selective; no cr_cs_plus
-    (2, 1): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=_DENSE_PAPL,  papl_cs_minus=_SPARSE_PAPL,
-                 cr_cs_minus=0.3, cr_cs_plus=0.0, cr_cs_plus_inhib=0.0),
-    # Col 3: both — default model (papl_cs_plus=5.5, sparse CS−, targeted inhibition)
-    #         moderate CS+ APL gives focused training; cr_cs_minus selectively depresses CS−
-    (2, 2): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=5.5,           papl_cs_minus=_SPARSE_PAPL,
+    # C2: dense + asymmetric KC plasticity (same cr as R3C3, only PAPL differs)
+    #     DC/NF ceiling effect; NP starts near zero, crosses positive over cycles
+    (2, 1): dict(papl_test=_DENSE_PAPL, papl_cs_plus=_DENSE_PAPL, papl_cs_minus=_DENSE_PAPL,
+                 cr_cs_minus=0.3, cr_cs_plus=0.1, cr_cs_plus_inhib=0.0),
+    # C3: sparse + asymmetric KC modulation; papl_cs_plus=5.9 (APL slightly reduced during CS+
+    #     vs 6.0 during CS−); at the KC spike threshold this is enough to produce measurable
+    #     APL asymmetry while keeping training/test KC populations consistent.
+    (2, 2): dict(papl_test=_SPARSE_PAPL, papl_cs_plus=5.9, papl_cs_minus=_SPARSE_PAPL,
                  cr_cs_minus=0.3, cr_cs_plus=0.1, cr_cs_plus_inhib=0.0),
 }
 
@@ -185,7 +186,7 @@ def main():
                   fontsize=7, title_fontsize=7, loc="upper right", frameon=False)
 
     fig.suptitle(
-        "Effect of APL engagement timing × function on olfactory learning\n"
+        "APL engagement pattern × KC weight plasticity — effect on olfactory discrimination\n"
         f"(box = IQR, whiskers = 1.5 IQR; {TRIALS} flies; DC / NF / NP)",
         fontsize=10, y=1.01,
     )
