@@ -45,6 +45,16 @@ class SimConfig:
     # "one"  : single MBON, choice = Σ(MBON_app × rKC) only
     mbon_mode: str = "two"
 
+    # CS− plasticity mode — controls what lr_cs_minus does during CS−/no-US presentations:
+    # "av_mbon"   : depresses mbon_av for CS−-active KCs (two-MBON model, default)
+    #               mbon_av[kc] *= (1 − lr_cs_minus)  →  KC→MBON_avoid weight decreases
+    # "app_repot" : re-potentiates mbon_app above baseline (one-MBON model)
+    #               mbon_app[kc] += lr_cs_minus × (1.5 − mbon_app[kc])
+    #               KC→MBON_approach weight recovers / overshoots baseline during CS−
+    #               At test: choice = Σ(mbon_app − mbon_av) with mbon_av frozen at 1
+    #               = Σ(mbon_app − 1) × rKC × kc_coef
+    cs_minus_mode: str = "av_mbon"
+
     # Simulation
     cycles: int = 5
     trials: int = 100

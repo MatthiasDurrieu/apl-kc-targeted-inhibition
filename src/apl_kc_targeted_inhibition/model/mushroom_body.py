@@ -108,10 +108,18 @@ class MushroomBody:
                 kc_coef[active] -= kc_coef[active] * cr_pi * kc_coef[active]
             papl_out = papl - inhib
         else:
-            # CS−: targeted KC depression + APL_coef growth; depress avoidance MBON
+            # CS−: targeted KC depression + APL_coef growth; then MBON plasticity
             kc_coef[active] -= kc_coef[active] * cr_m * kc_coef[active]
             apl_coef[active] += apl_coef[active] * cr_a
-            mbon_av -= rKC * lr_m * mbon_av   # lr_m=0 → no-op (two_asym); lr_m>0 → two_sym
+            if cfg.cs_minus_mode == "app_repot":
+                # One-MBON re-potentiation: approach MBON recovers / overshoots baseline.
+                # Linear asymptotic toward ceiling=1.5 — works from any mbon_app value
+                # including 0 (which lr_cs_plus=1.0 drives active KCs to after one cycle).
+                mbon_app[active] += lr_m * (1.5 - mbon_app[active])
+                # mbon_av stays fixed at 1; test formula (mbon_app − mbon_av) = (mbon_app − 1)
+            else:
+                # av_mbon (default): depress avoidance MBON for CS−-active KCs
+                mbon_av -= rKC * lr_m * mbon_av
             papl_out = papl
 
         # 5. Scale KC output by trained synaptic weights

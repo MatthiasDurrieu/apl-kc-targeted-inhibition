@@ -1,6 +1,11 @@
-# Default model — the minimal mechanism required to solve NP after 5 cycles.
-# APL provides (1) sparse coding via divisive inhibition and (2) targeted KC
-# inhibition via KcCoef depression during CS−.  No dual MBON learning (lr_cs_minus=0).
+# Default model — two APL-driven mechanisms (most parsimonious):
+#   1. Sparse coding: APL divisive inhibition (PAPL) during both CS+ and CS−
+#   2. KC→MBON weight plasticity driven by APL engagement/disengagement:
+#        CS+/US   → approach MBON depressed (lr_cs_plus; aversive conditioning)
+#        CS−/no-US → APL re-engages → (a) targeted inhibition (cr_cs_minus)
+#                                      (b) approach MBON re-potentiated above baseline
+#                                          (cs_minus_mode="app_repot", lr_cs_minus)
+# No KC potentiation (cr_cs_plus=0; no known biological mechanism).
 # This is the configuration used for the main paper figures.
 
 [glomeruli]
@@ -27,9 +32,10 @@ cr_apl = 0.0
 
 [learning]
 lr_cs_plus = 1.0
-cr_cs_minus = 0.3
-cr_cs_plus = 0.1
-lr_cs_minus = 0.0    # no dual MBON learning
+cr_cs_minus = 0.10    # targeted KC→MBON weight depression via APL during CS−
+cr_cs_plus = 0.0      # no KC potentiation (not biologically supported)
+lr_cs_minus = 0.12    # approach MBON re-potentiation rate (cs_minus_mode = "app_repot")
+cs_minus_mode = "app_repot"  # APL re-engagement during CS− re-potentiates approach MBON_app
 
 [simulation]
 cycles = 5
