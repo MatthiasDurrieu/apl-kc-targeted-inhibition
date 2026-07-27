@@ -43,7 +43,7 @@ def apply_theme(ax, base_size=16):
 
 # ── Significance brackets ──────────────────────────────────────────────────────
 
-def draw_bracket(ax, x_order, x1, x2, y, label, tip_len=0.04, lw=1.2):
+def draw_bracket(ax, x_order, x1, x2, y, label, tip_len=0.04, lw=1.2, tips=True):
     """
     Draw a manual significance bracket between two categorical x positions.
 
@@ -51,13 +51,16 @@ def draw_bracket(ax, x_order, x1, x2, y, label, tip_len=0.04, lw=1.2):
     x1, x2: label strings (must be in x_order).
     y: y-position of the top of the bracket in data coordinates.
     label: annotation string, e.g. '*', '**', 'n.s'.
+    tips: if True, draw downward end ticks pointing at the two boxes (pairwise
+          comparison). Set False for a group-level bracket spanning >2 boxes,
+          which should be a flat line with no ticks.
     """
     i1 = x_order.index(x1)
     i2 = x_order.index(x2)
     x_lo, x_hi = min(i1, i2), max(i1, i2)
+    ys = [y - tip_len, y, y, y - tip_len] if tips else [y, y, y, y]
     ax.plot(
-        [x_lo, x_lo, x_hi, x_hi],
-        [y - tip_len, y, y, y - tip_len],
+        [x_lo, x_lo, x_hi, x_hi], ys,
         lw=lw, c='black', clip_on=False,
     )
     fontsize = 10 if label == 'n.s' else 14

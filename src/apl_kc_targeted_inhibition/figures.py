@@ -100,8 +100,12 @@ _ODTEST_LABELS = {
 
 
 def _odtest_legend(ax, df: pd.DataFrame, hue_col: str,
-                   loc: str = "upper right", fontsize: int = 9):
-    """Attach an OdTest marker/colour legend to ax."""
+                   loc: str = "upper right", fontsize: int = 9,
+                   bbox_to_anchor=None):
+    """Attach an OdTest marker/colour legend to ax.
+
+    Pass bbox_to_anchor (e.g. (1.01, 0.5)) to place the legend outside the axes.
+    """
     present = set(df[hue_col].unique()) if hue_col in df.columns else set()
     elements = [
         Line2D([0], [0], marker=ODTEST_MARKERS[od], color=ODTEST_COLORS[od],
@@ -111,6 +115,7 @@ def _odtest_legend(ax, df: pd.DataFrame, hue_col: str,
     ]
     if elements:
         ax.legend(handles=elements, title="Odors tested", loc=loc,
+                  bbox_to_anchor=bbox_to_anchor,
                   fontsize=fontsize, title_fontsize=fontsize, framealpha=0.9)
 
 
@@ -319,25 +324,31 @@ def make_fig3(data: dict) -> plt.Figure:
     odtest_col = _odtest_col(df)
     order = [g for g in _GADTBH_ORDER if g in df["Genotype"].unique()]
 
-    fig, ax = plt.subplots(figsize=(11, 6))
+    fig, ax = plt.subplots(figsize=(11, 7.5))
     jitter_boxplot(
         ax, df, "Genotype", "IP", order,
         hue=odtest_col,
         hue_palette={"OvOB": "black", "BvOB": "red"},
         hue_markers={"OvOB": "o", "BvOB": "^"},
         box_palette={k: _GADTBH_FILLS.get(k, "#c0c0c0") for k in order},
-        ylim=(-0.7, 1.4),
-        ylabel="Corrected Performance Index (PI)",
+        ylim=(-0.7, 1.7),
+        ylabel="Relative Performance Index (PI)",
     )
+    # Pairwise comparisons — bracket with end ticks pointing at the two boxes.
     for x1, x2, y, label in [
-        ("CSxGAD_RNAi",      "VT43924xGAD_RNAi", 0.7, "**"),
-        ("VT43924xGAD_RNAi", "VT43924xCS",        0.9, "**"),
-        ("CSxGAD_RNAi",      "VT43924xCS",        1.1, "**"),
-        ("VT43924xCS",       "CSxTBH_RNAi",       1.2, "n.s"),
+        ("CSxGAD_RNAi",      "VT43924xGAD_RNAi", 0.75, "**"),
+        ("VT43924xGAD_RNAi", "VT43924xCS",        0.95, "**"),
+        ("CSxGAD_RNAi",      "VT43924xCS",        1.15, "**"),
     ]:
         if x1 in order and x2 in order:
             draw_bracket(ax, order, x1, x2, y, label)
-    _odtest_legend(ax, df, odtest_col)
+    # Group-level ANOVA (all three TBH groups) — flat bracket, no end ticks.
+    if "VT43924xCS" in order and "CSxTBH_RNAi" in order:
+        draw_bracket(ax, order, "VT43924xCS", "CSxTBH_RNAi", 1.45, "n.s",
+                     tips=False)
+    # Legend outside the axes (right) so it never overlaps the brackets.
+    _odtest_legend(ax, df, odtest_col, loc="center left",
+                   bbox_to_anchor=(1.01, 0.5))
     fig.tight_layout()
     return fig
 
