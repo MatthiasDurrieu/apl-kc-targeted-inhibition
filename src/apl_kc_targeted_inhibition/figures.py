@@ -62,6 +62,8 @@ def load_all_data(data_dir: Path) -> dict:
         "d2":                _clean(xl.parse("D2")),
         "full_behaviour":    _clean(xl.parse("FullBehaviour")),
         # Model simulation data
+        "fig1c_trad":        _clean(pd.read_excel(data_dir / "Data_fig1c_traditional.xlsx")),
+        "fig1c_kc":          _clean(pd.read_excel(data_dir / "Data_fig1c_kc_modulation.xlsx")),
         "model_kc":          _clean(pd.read_excel(data_dir / "Data_inhib_KC.xlsx")),
         "model_blocked":     _clean(pd.read_excel(data_dir / "Data_blocked_APL.xlsx")),
         "model_comp":        _clean(pd.read_excel(data_dir / "Comp_APL.xlsx")),
@@ -217,6 +219,60 @@ def make_fig1b(data: dict) -> plt.Figure:
         data["model_kc"].copy(),
         "KC activity modulation model",
     )
+
+
+def _norm_cycle(df: pd.DataFrame) -> tuple[pd.DataFrame, str, list]:
+    """Return (df, cycle_col, ordered cycle labels '1'..'5')."""
+    cyc = "NbCycles" if "NbCycles" in df.columns else "Cycle"
+    df[cyc] = (df[cyc].astype(str)
+               .str.extract(r"(\d+)", expand=False))
+    order = sorted(df[cyc].dropna().unique(), key=int)
+    return df, cyc, order
+
+
+def make_fig1c(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
+    """Fig 1c — the two model panels side by side (manuscript layout).
+
+    Left  : traditional model (KC modulation OFF)  = Data_fig1c_traditional
+    Right : KC activity-modulation model           = Data_fig1c_kc_modulation
+    Both share the same base parameters (default.toml); the traditional panel
+    simply has the KC-modulation rates zeroed, so it is flat across cycles while
+    the modulation panel improves with repetition (NP solved).  Restricted to
+    the protocols shown in the paper (DC / NF / NP) with one shared cycles legend.
+    """
+    protocols = list(protocols)
+    panels = [
+        (data["fig1c_trad"].copy(), "Traditional model"),
+        (data["fig1c_kc"].copy(),   "With KC's activity modulation"),
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)
+    handles = labels = None
+
+    for ax, (df, title) in zip(axes, panels):
+        df = df[df["Protocol"].isin(protocols)].copy()
+        df, cyc, cyc_order = _norm_cycle(df)
+        palette = _viridis_palette(cyc_order)
+        sns.boxplot(
+            ax=ax, data=df, x="Protocol", y="IP", hue=cyc,
+            order=protocols, hue_order=cyc_order,
+            palette=palette, fill=False, width=0.62, fliersize=0,
+            linewidth=1.4, gap=0.08,
+        )
+        ax.axhline(0, color="red", linestyle=":", linewidth=2)
+        ax.set_title(title, fontsize=13)
+        ax.set_xlabel("Protocol")
+        ax.set_ylabel("Learning Index (LI)" if ax is axes[0] else "")
+        if handles is None:
+            handles, labels = ax.get_legend_handles_labels()
+        if ax.get_legend() is not None:
+            ax.get_legend().remove()
+        apply_theme(ax)
+
+    fig.legend(handles, labels, title="Training\ncycles", loc="center right",
+               fontsize=10, title_fontsize=10, frameon=False)
+    fig.tight_layout(rect=(0, 0, 0.9, 1.0))
+    return fig
 
 
 def make_fig2(data: dict) -> plt.Figure:
@@ -611,6 +667,7 @@ FIGURES: dict = {
     # Main figures
     "fig1a":  make_fig1a,
     "fig1b":  make_fig1b,
+    "fig1c":  make_fig1c,
     "fig2":   make_fig2,
     "fig3":   make_fig3,
     "fig4a":  make_fig4a,
