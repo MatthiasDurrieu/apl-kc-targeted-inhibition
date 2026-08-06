@@ -1,0 +1,195 @@
+
+========================================================================
+Fig 2 --- DC (APL block)   [hypothesis: APL silencing $\to$ DC?]
+   R implementation gives: F2,33=2.58 p=0.09
+   AICc model selection:
+       << Genotype                           AICc=   -66.2  dAICc=  0.0
+       << Genotype + OdTest                  AICc=   -66.2  dAICc=  0.0
+          Genotype + Device                  AICc=   -64.2  dAICc=  2.0
+          Genotype + OdTest + Device         AICc=   -64.2  dAICc=  2.0
+   selected: IP ~ Genotype
+   Genotype:  F2,33 = 2.58   p = 0.091   (n=36)
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=+0.076  d=+0.26  g=+0.25  95%CI[-0.148, +0.287]
+     CSxVT43924         Δ=+0.324  d=+0.81  g=+0.78  95%CI[+0.010, +0.623]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.572  t(11)=+7.04  p=2.1e-05  d=+2.03  *
+     ShiXIIIxVT43924    mean=+0.496  t(11)=+5.90  p=0.0001  d=+1.70  *
+     CSxVT43924         mean=+0.821  t(11)=+5.82  p=0.0001  d=+1.68  *
+
+========================================================================
+Fig 2 --- NP (APL block)   [hypothesis: APL silencing $\to$ NP?]
+   R implementation gives: F2,45=5.25 p=0.009
+   AICc model selection:
+       << Genotype                           AICc=  -155.4  dAICc=  0.0
+          Genotype + Device                  AICc=  -154.5  dAICc=  0.9
+          Genotype + OdTest                  AICc=  -152.9  dAICc=  2.5
+          Genotype + OdTest + Device         AICc=  -151.9  dAICc=  3.5
+   selected: IP ~ Genotype
+   Genotype:  F2,45 = 5.25   p = 0.009   (n=48)
+   Tukey  ShiXIIIxCS       vs ShiXIIIxVT43924   Δ=+0.191  p=0.016
+   Tukey  ShiXIIIxCS       vs CSxVT43924        Δ=+0.012  p=0.982
+   Tukey  ShiXIIIxVT43924  vs CSxVT43924        Δ=-0.179  p=0.025
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=+0.191  d=+0.98  g=+0.95  95%CI[+0.060, +0.319]
+     CSxVT43924         Δ=+0.179  d=+0.86  g=+0.84  95%CI[+0.039, +0.316]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.288  t(15)=+8.69  p=3.1e-07  d=+2.17  *
+     ShiXIIIxVT43924    mean=+0.098  t(15)=+1.61  p=0.129  d=+0.40   (chance)
+     CSxVT43924         mean=+0.276  t(15)=+6.61  p=8.2e-06  d=+1.65  *
+
+========================================================================
+Fig 3 --- GAD-RNAi   [hypothesis: GABA loss $\to$ NP?]
+   R implementation gives: F2,61=20.67 p=1.4e-7
+   AICc model selection:
+       << Genotype + OdorsTest + Device      AICc=  -205.6  dAICc=  0.0
+          Genotype + Device                  AICc=  -205.1  dAICc=  0.5
+          Genotype + OdorsTest               AICc=  -199.2  dAICc=  6.4
+          Genotype                           AICc=  -196.2  dAICc=  9.4
+   selected: IP ~ Genotype + OdorsTest + Device
+   Genotype:  F2,61 = 20.68   p = 1.4e-07   (n=66)
+   Tukey  CSxGAD_RNAi      vs VT43924xGAD_RNAi  Δ=+0.193  p=0.012
+   Tukey  CSxGAD_RNAi      vs VT43924xCS        Δ=-0.191  p=0.013
+   Tukey  VT43924xGAD_RNAi vs VT43924xCS        Δ=-0.384  p=5.3e-07
+   effect size (control vs VT43924xGAD_RNAi):
+     CSxGAD_RNAi        Δ=+0.193  d=+0.93  g=+0.91  95%CI[+0.075, +0.317]
+     VT43924xCS         Δ=+0.384  d=+1.60  g=+1.58  95%CI[+0.245, +0.521]
+   chance level (one-sample t vs 0):
+     CSxGAD_RNAi        mean=+0.176  t(21)=+5.05  p=5.4e-05  d=+1.08  *
+     VT43924xGAD_RNAi   mean=-0.017  t(21)=-0.33  p=0.745  d=-0.07   (chance)
+     VT43924xCS         mean=+0.366  t(21)=+7.38  p=2.9e-07  d=+1.57  *
+
+========================================================================
+Fig 3 --- TBH-RNAi   [hypothesis: Octopamine loss $\to$ NP?]
+   R implementation gives: F2,62=2.11 p=0.13
+   AICc model selection:
+       << Genotype + OdorsTest + Device      AICc=  -187.3  dAICc=  0.0
+          Genotype + OdorsTest               AICc=  -186.5  dAICc=  0.8
+          Genotype + Device                  AICc=  -180.9  dAICc=  6.3
+          Genotype                           AICc=  -177.8  dAICc=  9.5
+   selected: IP ~ Genotype + OdorsTest + Device
+   Genotype:  F2,62 = 2.27   p = 0.112   (n=67)
+   effect size (control vs VT43924xTBH_RNAi):
+     CSxTBH_RNAi        Δ=+0.119  d=+0.45  g=+0.44  95%CI[-0.034, +0.271]
+     VT43924xCS         Δ=+0.130  d=+0.47  g=+0.46  95%CI[-0.032, +0.281]
+   chance level (one-sample t vs 0):
+     CSxTBH_RNAi        mean=+0.356  t(22)=+8.01  p=5.7e-08  d=+1.67  *
+     VT43924xTBH_RNAi   mean=+0.237  t(21)=+3.59  p=0.002  d=+0.76  *
+     VT43924xCS         mean=+0.366  t(21)=+7.38  p=2.9e-07  d=+1.57  *
+
+========================================================================
+Fig 4a --- NF 1 vs 5 cycles   [hypothesis: APL silencing $\to$ improvement across cycles?]
+   R implementation gives: F1,77=6.57 p=0.012
+   AICc model selection:
+       << Cond + NbCycle + Cond*NbCycle + Exp      AICc=  -181.2  dAICc=  0.0
+          Cond + NbCycle + Cond*NbCycle + Device + Exp AICc=  -180.8  dAICc=  0.5
+          Cond + NbCycle + Cond*NbCycle + Genotype + Exp AICc=  -176.3  dAICc=  4.9
+          Cond + NbCycle + Cond*NbCycle + Genotype + Device + Exp AICc=  -175.7  dAICc=  5.5
+          Cond + NbCycle + Cond*NbCycle            AICc=  -169.8  dAICc= 11.4
+          Cond + NbCycle + Cond*NbCycle + Device   AICc=  -169.6  dAICc= 11.6
+          Cond + NbCycle + Cond*NbCycle + Genotype AICc=  -165.6  dAICc= 15.6
+          Cond + NbCycle + Cond*NbCycle + Genotype + Device AICc=  -165.4  dAICc= 15.9
+   selected: IP ~ Cond + NbCycle + Cond*NbCycle + Exp
+   repetition (NbCycle):      F1,76 = 0.00   p = 1.000
+   Cond×NbCycle interaction:  F1,76 = 6.48   p = 0.013   (n=87)
+
+========================================================================
+Fig 4c --- CS$-$ block   [hypothesis: APL block during CS$-$ $\to$ NP?]
+   R implementation gives: F2,33=6.52 p=0.004
+   AICc model selection:
+       << Genotype + OdorsTest + Device      AICc=   -92.8  dAICc=  0.0
+          Genotype + OdorsTest               AICc=   -91.2  dAICc=  1.6
+          Genotype + Device                  AICc=   -90.7  dAICc=  2.1
+          Genotype                           AICc=   -89.0  dAICc=  3.7
+   selected: IP ~ Genotype + OdorsTest + Device
+   Genotype:  F2,31 = 8.52   p = 0.001   (n=36)
+   Tukey  ShiXIIIxCS       vs ShiXIIIxVT43924   Δ=+0.376  p=0.004
+   Tukey  ShiXIIIxCS       vs CSxVT43924        Δ=+0.090  p=0.689
+   Tukey  ShiXIIIxVT43924  vs CSxVT43924        Δ=-0.286  p=0.034
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=+0.376  d=+1.67  g=+1.62  95%CI[+0.202, +0.549]
+     CSxVT43924         Δ=+0.286  d=+0.99  g=+0.96  95%CI[+0.064, +0.499]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.504  t(11)=+8.02  p=6.4e-06  d=+2.31  *
+     ShiXIIIxVT43924    mean=+0.127  t(11)=+1.90  p=0.084  d=+0.55   (chance)
+     CSxVT43924         mean=+0.413  t(11)=+4.28  p=0.001  d=+1.23  *
+
+========================================================================
+Fig 4c --- CS+ block   [hypothesis: APL block during CS+ $\to$ NP?]
+   R implementation gives: F2,33=0.21 p=0.81
+   AICc model selection:
+       << Genotype                           AICc=   -87.4  dAICc=  0.0
+          Genotype + OdorsTest               AICc=   -85.6  dAICc=  1.8
+          Genotype + Device                  AICc=   -85.6  dAICc=  1.9
+          Genotype + OdorsTest + Device      AICc=   -83.6  dAICc=  3.8
+   selected: IP ~ Genotype
+   Genotype:  F2,33 = 0.21   p = 0.810   (n=36)
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=-0.013  d=-0.05  g=-0.05  95%CI[-0.205, +0.171]
+     CSxVT43924         Δ=+0.055  d=+0.19  g=+0.18  95%CI[-0.171, +0.283]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.327  t(11)=+5.03  p=0.0004  d=+1.45  *
+     ShiXIIIxVT43924    mean=+0.340  t(11)=+4.38  p=0.001  d=+1.26  *
+     CSxVT43924         mean=+0.395  t(11)=+4.33  p=0.001  d=+1.25  *
+
+========================================================================
+Fig 5 --- D2-RNAi (NF)   [hypothesis: D2 loss $\to$ improvement across cycles?]
+   R implementation gives: training F1,136=23.3; contrasts 7e-4/0.42/0.95/0.01
+   AICc model selection:
+       << Cond + NbCycle + Cond*NbCycle + Exp      AICc=  -309.6  dAICc=  0.0
+          Cond + NbCycle + Cond*NbCycle + Machine + Exp AICc=  -307.5  dAICc=  2.2
+          Cond + NbCycle + Cond*NbCycle            AICc=  -307.0  dAICc=  2.6
+          Cond + NbCycle + Cond*NbCycle + Machine  AICc=  -304.9  dAICc=  4.7
+          Cond + NbCycle + Cond*NbCycle + Genotype + Exp AICc=  -302.6  dAICc=  7.0
+          Cond + NbCycle + Cond*NbCycle + Genotype AICc=  -300.8  dAICc=  8.8
+          Cond + NbCycle + Cond*NbCycle + Genotype + Machine + Exp AICc=  -300.0  dAICc=  9.6
+          Cond + NbCycle + Cond*NbCycle + Genotype + Machine AICc=  -298.5  dAICc= 11.1
+   selected: IP ~ Cond + NbCycle + Cond*NbCycle + Exp
+   repetition (NbCycle):      F1,139 = 12.11   p = 0.0007
+   Cond×NbCycle interaction:  F1,139 = 3.48   p = 0.064   (n=155)  <-- marginal: planned contrasts below
+   planned contrasts (estimated marginal means):
+     repetition in controls (5c-1c)   est=+0.292  t(139)=+3.48  p=0.0007
+     repetition in D2-KD (5c-1c)      est=+0.077  t(139)=+0.81  p=0.420
+     1 cycle: control vs D2-KD        est=-0.005  t(139)=-0.06  p=0.951
+     5 cycles: control vs D2-KD       est=+0.210  t(139)=+2.58  p=0.011
+
+========================================================================
+Supp 4 --- PP (APL block)   [hypothesis: APL silencing $\to$ PP?]
+   R implementation gives: F2,38=1.33 p=0.28
+   AICc model selection:
+       << Genotype + Device                  AICc=  -106.3  dAICc=  0.0
+          Genotype                           AICc=  -104.7  dAICc=  1.6
+          Genotype + OdTest + Device         AICc=  -103.6  dAICc=  2.7
+          Genotype + OdTest                  AICc=  -102.4  dAICc=  3.8
+   selected: IP ~ Genotype + Device
+   Genotype:  F2,38 = 1.33   p = 0.278   (n=42)
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=+0.124  d=+0.41  g=+0.40  95%CI[-0.091, +0.339]
+     CSxVT43924         Δ=-0.025  d=-0.10  g=-0.10  95%CI[-0.209, +0.149]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.485  t(13)=+6.10  p=3.8e-05  d=+1.63  *
+     ShiXIIIxVT43924    mean=+0.361  t(13)=+4.43  p=0.0007  d=+1.18  *
+     CSxVT43924         mean=+0.336  t(13)=+6.86  p=1.2e-05  d=+1.83  *
+
+========================================================================
+Supp 4 --- PF (APL block)   [hypothesis: APL silencing $\to$ PF?]
+   R implementation gives: F2,44=5.37 p=0.008
+   AICc model selection:
+       << Genotype + Device                  AICc=  -117.6  dAICc=  0.0
+       << Genotype + OdTest + Device         AICc=  -117.6  dAICc=  0.0
+          Genotype                           AICc=  -114.9  dAICc=  2.8
+          Genotype + OdTest                  AICc=  -114.9  dAICc=  2.8
+   selected: IP ~ Genotype + Device
+   Genotype:  F2,44 = 5.37   p = 0.008   (n=48)
+   Tukey  ShiXIIIxCS       vs ShiXIIIxVT43924   Δ=+0.308  p=0.010
+   Tukey  ShiXIIIxCS       vs CSxVT43924        Δ=+0.213  p=0.098
+   Tukey  ShiXIIIxVT43924  vs CSxVT43924        Δ=-0.095  p=0.614
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=+0.308  d=+1.11  g=+1.08  95%CI[+0.124, +0.499]
+     CSxVT43924         Δ=+0.095  d=+0.36  g=+0.35  95%CI[-0.078, +0.269]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.669  t(15)=+8.23  p=6.0e-07  d=+2.06  *
+     ShiXIIIxVT43924    mean=+0.361  t(15)=+6.50  p=1.0e-05  d=+1.63  *
+     CSxVT43924         mean=+0.456  t(15)=+6.16  p=1.8e-05  d=+1.54  *
+
+Wrote tables/table_s1_stats.tex
