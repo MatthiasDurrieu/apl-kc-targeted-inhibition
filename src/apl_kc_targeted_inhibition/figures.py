@@ -82,9 +82,32 @@ def load_all_data(data_dir: Path) -> dict:
 
 # ── Output helpers ─────────────────────────────────────────────────────────────
 
+# Paper terminology (Giurfa): the two "featuring" paradigms are correctly named
+# Feature-Negative / Feature-Positive Discrimination, abbreviated FND / FPD.
+# Applied to every figure at save time so figures match the manuscript text.
+_XTICK_LABELS = {"NF": "FND", "PF": "FPD"}
+_TITLE_LABELS = {
+    "Negative Featuring": "Feature-Negative\nDiscrimination",
+    "Positive Featuring": "Feature-Positive\nDiscrimination",
+}
+
+
+def _apply_paper_labels(fig: plt.Figure) -> None:
+    """Relabel model protocol codes (NF→FND, PF→FPD) and behavioural facet
+    titles (Negative/Positive Featuring → Feature-Negative/Positive
+    Discrimination) so the figures use the manuscript's paradigm names."""
+    for ax in fig.axes:
+        texts = [t.get_text() for t in ax.get_xticklabels()]
+        if any(t in _XTICK_LABELS for t in texts):
+            ax.set_xticklabels([_XTICK_LABELS.get(t, t) for t in texts])
+        if ax.get_title() in _TITLE_LABELS:
+            ax.set_title(_TITLE_LABELS[ax.get_title()], fontsize=11, pad=6)
+
+
 def save_figure(fig: plt.Figure, name: str,
                 out_dir: Path = Path("figures"), dpi: int = 300):
     """Save figure in SVG, PDF, and PNG formats under out_dir/{fmt}/name.{fmt}."""
+    _apply_paper_labels(fig)
     out_dir = Path(out_dir)
     for fmt in ("svg", "pdf", "png"):
         dest = out_dir / fmt

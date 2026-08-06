@@ -48,12 +48,23 @@ cs <- read_sheet("Fig3_2")
 for (col in c("Genotype", "PhaseBloc", "Cond", "OdTest", "Device", "Exp"))
   if (col %in% names(cs)) cs[[col]] <- as.factor(cs[[col]])
 
+# Per-phase genotype comparison uses the same AICc covariate backbone as the
+# rest of the study (candidate nuisance covariates: tested-odour, device), so
+# the reported F and post-hoc match the manuscript. Post-hoc contrasts are taken
+# on the estimated marginal means (covariate-adjusted Tukey) via emmeans.
 for (phase in c("CSplus_Bloc", "CSminus_Bloc")) {
-  cat(sprintf("\n--- %s: genotype comparison ---\n", phase))
+  cat(sprintf("\n--- %s: genotype comparison (AICc covariate selection) ---\n", phase))
   d <- droplevels(subset(cs, PhaseBloc == phase))
-  print(anova(aov(IP ~ Genotype, data = d)))
+  models <- list(
+    "Genotype"                   = aov(IP ~ Genotype, data = d),
+    "Genotype + OdTest"          = aov(IP ~ Genotype + OdTest, data = d),
+    "Genotype + Device"          = aov(IP ~ Genotype + Device, data = d),
+    "Genotype + OdTest + Device" = aov(IP ~ Genotype + OdTest + Device, data = d)
+  )
+  best <- select_by_aicc(models)
+  print(Anova(best, type = 2))                       # covariate-adjusted genotype F
   if (phase == "CSminus_Bloc")
-    print(TukeyHSD(aov(IP ~ Genotype, data = d), "Genotype"))
+    print(pairs(emmeans(best, "Genotype")))          # Tukey on estimated marginal means
   effect_sizes_vs_experimental(d, EXPERIMENTAL)
   chance_tests(d)
 }
