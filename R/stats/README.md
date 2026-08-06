@@ -28,7 +28,7 @@ Rscript R/stats/fig2_APL_silencing.R
 ```
 
 A parallel implementation in Python (`scripts/stats_report.py`, `src/…/stats.py`)
-computes the same statistics as an independent cross-check; both read
-`data/FigArt2.xlsx`.
+computes the same statistics as an independent cross-check; both read the tidy
+per-experiment CSVs in `data/behaviour/`.
 
 The original single-file version is archived under `R/legacy/`.

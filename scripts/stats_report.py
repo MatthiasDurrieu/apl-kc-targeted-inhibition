@@ -30,7 +30,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from apl_kc_targeted_inhibition import stats as st  # noqa: E402
 
-DATA = Path("data/FigArt2.xlsx")
+BEH = Path("data/behaviour")   # one raw CSV per experiment
 GENO3 = ["ShiXIIIxCS", "ShiXIIIxVT43924", "CSxVT43924"]
 OUT = []  # rows for the LaTeX table
 
@@ -183,10 +183,10 @@ def emit_latex():
 
 
 def main():
-    xl = pd.ExcelFile(DATA)
-    clean = lambda s: xl.parse(s).rename(columns=lambda c: c.strip())
-    f2 = clean("Fig1 (2)"); gt = clean("GadTbh"); f3 = clean("Fig3")
-    f5 = clean("Fig5"); d2 = clean("D2"); fpp = clean("Fig2")
+    read = lambda n: pd.read_csv(BEH / f"{n}.csv").rename(columns=lambda c: c.strip())
+    f2 = read("apl_block_DC_NF_NP"); gt = read("rnai_gad_tbh_NP")
+    f3 = read("apl_block_NF_1v5cycles"); f5 = read("apl_block_CS_selective_plot")
+    d2 = read("rnai_d2_NF_DC"); fpp = read("apl_block_SS_PF_PP")
 
     EXP = "ShiXIIIxVT43924"
     genotype_experiment("Fig 2 --- DC (APL block)", "APL silencing $\\to$ DC?",

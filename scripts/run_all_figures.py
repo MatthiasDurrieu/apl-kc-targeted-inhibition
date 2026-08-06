@@ -13,6 +13,9 @@ import matplotlib.pyplot as plt
 
 matplotlib.use("Agg")  # non-interactive backend for batch rendering
 
+# make the package importable when run without `uv sync` / editable install
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 DATA_DIR = Path("data")
 OUT_DIR = Path("figures")
 

@@ -18,7 +18,6 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from apl_kc_targeted_inhibition import stats as st  # noqa: E402
 
-DATA = Path("data/FigArt2.xlsx")
 GENO3 = ["ShiXIIIxCS", "ShiXIIIxVT43924", "CSxVT43924"]
 
 
@@ -146,8 +145,15 @@ def model_ftest(df, terms, target, label, r_ref=""):
 
 
 def main():
-    xl = pd.ExcelFile(DATA)
-    clean = lambda s: xl.parse(s).rename(columns=lambda c: c.strip())
+    # map original workbook sheet names -> the per-experiment CSVs
+    sheet2csv = {
+        "Fig1 (2)": "apl_block_DC_NF_NP", "Fig2": "apl_block_SS_PF_PP",
+        "GadTbh": "rnai_gad_tbh_NP", "Fig3": "apl_block_NF_1v5cycles",
+        "Fig3_2": "apl_block_CS_selective_stats", "Fig5": "apl_block_CS_selective_plot",
+        "D2": "rnai_d2_NF_DC",
+    }
+    clean = lambda s: pd.read_csv(Path("data/behaviour") / f"{sheet2csv[s]}.csv").rename(
+        columns=lambda c: c.strip())
 
     print("=" * 70, "\nBEHAVIOURAL STATISTICS — Python implementation "
           "(cross-check vs R)\n", "=" * 70)

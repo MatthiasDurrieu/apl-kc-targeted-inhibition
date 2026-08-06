@@ -5,7 +5,7 @@ Runs the model with no KC modulation but a sub-maximal CS+ learning rate
 (configs/supp1_gradual_lr.toml), so ordinary CS+/US plasticity accumulates
 across trials.  Seeded per fly, so reproducible.
 
-Output: data/Data_supp1_gradual.xlsx
+Output: data/model_output/model_supp1_gradual.csv
 
 Usage:  uv run python scripts/make_supp1_data.py
 """
@@ -19,9 +19,9 @@ from apl_kc_targeted_inhibition.model import (
 def main() -> None:
     cfg = SimConfig.from_toml("configs/supp1_gradual_lr.toml")
     df = results_to_dataframe(run_simulation(cfg))
-    out = Path("data/Data_supp1_gradual.xlsx")
-    out.parent.mkdir(exist_ok=True)
-    df.to_excel(out, index=False)
+    out = Path("data/model_output/model_supp1_gradual.csv")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out, index=False)
     print(f"configs/supp1_gradual_lr.toml  ->  {out}  ({len(df)} rows)")
 
 

@@ -2,7 +2,7 @@
 """Compare MB model variants against stored R data.
 
 Generates figures/model_comparison.{svg,png} showing three model variants
-side-by-side with the stored R reference (Data_inhib_KC.xlsx).
+side-by-side with the stored R reference (data/model_output/model_kc_modulation.csv).
 
 Run from repo root:
     uv run python scripts/compare_model_variants.py
@@ -73,7 +73,7 @@ def run_variant(cfg_kw: dict) -> pd.DataFrame:
 # ── Reference data ─────────────────────────────────────────────────────────────
 
 def load_reference() -> pd.DataFrame:
-    df = pd.read_excel("data/Data_inhib_KC.xlsx")
+    df = pd.read_csv("data/model_output/model_kc_modulation.csv")
     df = _normalise_cycles(df)
     return df
 

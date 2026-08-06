@@ -1,35 +1,104 @@
 # apl-kc-targeted-inhibition
 
-Code repository for the paper:
-**"Targeted inhibition through repetition solves ambiguous olfactory learning situations in Drosophila"**
+Welcome! This repository holds everything behind the paper:
 
-This repo contains the behavioral data analysis, publication figures, and the computational model of APL-mediated targeted KC inhibition that underlies disambiguation of compound stimuli across training repetitions.
+> **Targeted inhibition through repetition solves ambiguous olfactory learning
+> situations in *Drosophila*** — Durrieu et al. (in preparation)
 
-## Repository structure
+It contains two things:
 
-```
-data/           Experimental data (.xlsx) and odor profiles (CSV)
-R/              Legacy R code — behavioral analysis and figures
-  model/        Legacy R model (LearningModel_3_2_MBONS + supporting functions)
-notebooks/      Python Jupyter notebooks for figure reproduction
-src/            Installable Python package (model port — in progress)
-```
+1. the **statistics and figures** for the behavioural experiments, and
+2. the **computational model** formalizing the APL modulation of Kenyon Cells activity that reproduces the observed behavioral results.
 
-## Installation
+Everything comes in a **Python version (recommended)** and an **R implementation
+(legacy)** — R is the code originally used for the study, kept for reference; the
+Python version is the maintained, easy-to-run one. Both read the same data and
+produce the same numbers.
 
-Requires [uv](https://docs.astral.sh/uv/).
+## Setup
+
+Python needs [uv](https://docs.astral.sh/uv/):
 
 ```bash
 git clone https://github.com/MatthiasDurrieu/apl-kc-targeted-inhibition.git
 cd apl-kc-targeted-inhibition
 uv sync --extra dev
-uv run jupyter notebook
 ```
 
-## Legacy R code
+## Reproduce the paper's figures and statistics
 
-The original analysis and model were written in R. The scripts in `R/` are kept as reference and can be run with a standard R installation (R ≥ 4.0, packages: ggplot2, ggsignif, lme4, emmeans, car). The model is in `R/model/`.
+```bash
+uv run python scripts/run_all_figures.py     # all figures → figures/{svg,pdf,png}/
+uv run python scripts/stats_report.py         # all statistics → STATS_REPORT.txt + Table S1
+```
+
+The raw data behind these lives in [`data/`](data/) — one tidy CSV per
+experiment, documented column-by-column in [`data/README.md`](data/README.md).
+
+## Run the model yourself
+
+The model code is in
+[`src/apl_kc_targeted_inhibition/model/`](src/apl_kc_targeted_inhibition/model/),
+with a user guide in [`model/README.md`](model/README.md):
+
+```bash
+uv run python scripts/run_model.py --save-csv
+```
+
+Or explore it interactively, with live rendering, in the Streamlit app — load one
+of the ready-made configs in [`configs/`](configs/) or dial in your own:
+
+```bash
+uv run streamlit run app/explorer.py
+```
+
+## Legacy R implementation
+
+The original R code lives under [`R/`](R/): `R/stats/` (statistics, one script per
+figure), `R/model/` (the original R model), and `R/legacy/` (the original figure
+scripts, kept verbatim). It reproduces the same results and reads the same
+`data/behaviour/` CSVs. Requires R ≥ 4.0 with:
+
+```r
+install.packages(c(
+  "AICcmodavg", "emmeans", "car", "lme4",                       # statistics
+  "ggplot2", "ggsignif", "ggpubr", "ggthemes", "cowplot",       # figures
+  "gridExtra", "viridis", "magrittr", "readxl"
+))
+```
+
+Run e.g. `Rscript R/stats/fig2_APL_silencing.R`. See [`R/stats/README.md`](R/stats/README.md).
+
+## How the statistics work
+
+Uniform and question-driven, identical across Python and R:
+
+- *Does a manipulation abolish performance in a paradigm?* → one-way ANOVA on
+  genotype (plus AICc-selected batch covariates), Tukey HSD, and a one-sample
+  *t*-test of every group against chance (0).
+- *Does a manipulation affect improvement across training repetition?* → a
+  condition × cycle-number interaction in a factorial model.
+
+Effect sizes (Cohen's *d*, Hedges' *g*) with bootstrap 95% CIs accompany the key
+comparisons. Full per-figure output is in `STATS_REPORT.txt`.
+
+## Repository map
+
+```
+data/            all data as CSV (data/README.md); original xlsx in data/legacy/
+configs/         TOML parameter sets for the model
+scripts/         command-line entry points (figures, stats, model)
+src/apl_kc_targeted_inhibition/
+  model/           the Python model + user guide
+  figures.py       all publication figures
+  stats.py         pure-NumPy statistics (ANOVA, Tukey, AICc, effect sizes)
+app/             Streamlit model explorer
+R/               legacy R implementation (stats/, model/, legacy/)
+figures/         generated figures        tables/   generated LaTeX stats table
+notebooks/       Jupyter notebooks
+```
 
 ## Citation
 
-> Durrieu et al. (in preparation). Targeted inhibition through repetition solves ambiguous olfactory learning situations in *Drosophila*.
+> Durrieu et al. (in preparation). Targeted inhibition through repetition solves
+> ambiguous olfactory learning situations in *Drosophila*.

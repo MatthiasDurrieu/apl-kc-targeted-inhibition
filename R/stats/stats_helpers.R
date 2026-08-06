@@ -18,16 +18,33 @@
 #      Rscript R/stats/fig2_APL_silencing.R
 # =============================================================================
 
-library(readxl)
 library(AICcmodavg)   # AICc model selection (aictab)
 library(emmeans)      # estimated marginal means / planned contrasts
 library(car)          # Anova() (type-II/III) for mixed models
 library(lme4)         # linear mixed-effects robustness checks
 
-# Path to the raw data, relative to the repository root.
-DATA_XLSX <- file.path("data", "FigArt2.xlsx")
+# The raw behavioural data now lives as one tidy CSV per experiment in
+# data/behaviour/ (the original multi-sheet workbook is kept in data/legacy/).
+# `read_sheet()` keeps the original sheet names so the per-figure scripts read
+# unchanged; it simply maps each sheet to its CSV.
+BEHAVIOUR_DIR <- file.path("data", "behaviour")
 
-read_sheet <- function(sheet) as.data.frame(read_excel(DATA_XLSX, sheet = sheet))
+.sheet_to_csv <- c(
+  "Fig1 (2)" = "apl_block_DC_NF_NP",
+  "Fig2"     = "apl_block_SS_PF_PP",
+  "GadTbh"   = "rnai_gad_tbh_NP",
+  "Fig3"     = "apl_block_NF_1v5cycles",
+  "Fig3_2"   = "apl_block_CS_selective_stats",
+  "Fig5"     = "apl_block_CS_selective_plot",
+  "D2"       = "rnai_d2_NF_DC"
+)
+
+read_sheet <- function(sheet) {
+  csv <- .sheet_to_csv[[sheet]]
+  if (is.null(csv)) stop(sprintf("No CSV mapping for sheet '%s'", sheet))
+  read.csv(file.path(BEHAVIOUR_DIR, paste0(csv, ".csv")),
+           check.names = FALSE, stringsAsFactors = FALSE)
+}
 
 # ---- AICc model selection ---------------------------------------------------
 # `models` is a named list of fitted aov() objects; prints the AICc table and

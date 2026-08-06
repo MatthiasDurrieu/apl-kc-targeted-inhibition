@@ -20,8 +20,9 @@ def main():
     parser = argparse.ArgumentParser(description="Run Mushroom Body simulation")
     parser.add_argument("--config", default="model_config.toml",
                         help="Path to TOML config file (default: model_config.toml)")
-    parser.add_argument("--save-xlsx", action="store_true",
-                        help="Export DataSim to data/Data_inhib_KC.xlsx")
+    parser.add_argument("--save-csv", action="store_true",
+                        help="Export the Python run to data/model_output/python_run.csv "
+                             "(does not overwrite the stored R reference outputs)")
     parser.add_argument("--trials", type=int, default=None,
                         help="Override number of simulated flies")
     parser.add_argument("--cycles", type=int, default=None,
@@ -62,10 +63,10 @@ def main():
 
     print(summary_stats(df).to_string(index=False))
 
-    if args.save_xlsx:
-        out = Path("data") / "Data_inhib_KC.xlsx"
-        out.parent.mkdir(exist_ok=True)
-        df.to_excel(out, index=False)
+    if args.save_csv:
+        out = Path("data") / "model_output" / "python_run.csv"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(out, index=False)
         print(f"\nSaved → {out.resolve()}")
 
 
