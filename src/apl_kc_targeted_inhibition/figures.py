@@ -64,6 +64,7 @@ def load_all_data(data_dir: Path) -> dict:
         # Model simulation data
         "fig1c_trad":        _clean(pd.read_excel(data_dir / "Data_fig1c_traditional.xlsx")),
         "fig1c_kc":          _clean(pd.read_excel(data_dir / "Data_fig1c_kc_modulation.xlsx")),
+        "supp1_gradual":     _clean(pd.read_excel(data_dir / "Data_supp1_gradual.xlsx")),
         "model_kc":          _clean(pd.read_excel(data_dir / "Data_inhib_KC.xlsx")),
         "model_blocked":     _clean(pd.read_excel(data_dir / "Data_blocked_APL.xlsx")),
         "model_comp":        _clean(pd.read_excel(data_dir / "Comp_APL.xlsx")),
@@ -399,7 +400,7 @@ def make_fig4b(data: dict) -> plt.Figure:
             ncols=len(para_order),
             figsize=(5 * len(para_order), 6),
             ylim=(-0.3, 1.6),
-            ylabel="Corrected Performance Index (PI)",
+            ylabel="Relative Performance Index (PI)",
             odtest_col=odtest_col,
             show_legend=True,
         )
@@ -471,13 +472,14 @@ def make_fig5(data: dict) -> plt.Figure:
 
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_ylim(-0.7, 2.2)
-    ax.set_ylabel("Corrected Performance Index (PI)")
+    ax.set_ylabel("Relative Performance Index (PI)")
     ax.set_xlabel("Number of cycles")
 
     handles, labels_leg = ax.get_legend_handles_labels()
     n = len(geno_order)
     ax.legend(handles[:n], labels_leg[:n], title="Genotype",
-              loc="upper right", fontsize=9)
+              loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=9,
+              title_fontsize=10)
     apply_theme(ax)
 
     # Cross-cycle significance brackets at y=1.9
@@ -506,60 +508,132 @@ def make_fig5(data: dict) -> plt.Figure:
 # SUPPLEMENTARY FIGURES
 # ══════════════════════════════════════════════════════════════════════════════
 
-def make_supp1(data: dict) -> plt.Figure:
-    """Supp 1 — Traditional model across cycles (no KC activity modulation)."""
-    return _model_boxplot_by_cycle(
-        data["model_blocked"].copy(),
-        "Supp 1 — Gradual acquisition test: traditional model (no KC modulation)",
+def make_supp1(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
+    """Supp 1 — Gradual-acquisition control: no KC modulation, sub-maximal CS+
+    learning rate.  DC and NF improve across trials, NP does not."""
+    protocols = list(protocols)
+    df = data["supp1_gradual"].copy()
+    df = df[df["Protocol"].isin(protocols)]
+    df, cyc, cyc_order = _norm_cycle(df)
+    palette = _viridis_palette(cyc_order)
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.2))
+    sns.boxplot(
+        ax=ax, data=df, x="Protocol", y="IP", hue=cyc,
+        order=protocols, hue_order=cyc_order,
+        palette=palette, fill=False, width=0.62, fliersize=2, linewidth=1.4,
+        gap=0.08,
     )
+    ax.axhline(0, color="red", linestyle=":", linewidth=2)
+    ax.set_xlabel("Protocol")
+    ax.set_ylabel("Learning Index (LI)")
+    ax.legend(title="NbCycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
+              fontsize=9, title_fontsize=10, frameon=False)
+    apply_theme(ax)
+    fig.tight_layout()
+    return fig
 
 
-def make_supp2(data: dict) -> plt.Figure:
-    """Supp 2 — CS– avoidance reduction across training cycles."""
-    df = data["model_kc"].copy()
-    col = "CS_min_avoidance" if "CS_min_avoidance" in df.columns else "NormIP"
-    return _model_boxplot_by_cycle(
-        df,
-        "Supp 2 — CS– avoidance reduction across training cycles",
-        y_col=col,
+def make_supp2(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
+    """Supp 2 — Gradual reduction of CS- avoidance across trials (KC-modulation
+    model).  The reduction is largest for NP, then NF, then DC, reflecting the
+    degree of CS+/CS- representation overlap."""
+    protocols = list(protocols)
+    df = data["fig1c_kc"].copy()
+    df = df[df["Protocol"].isin(protocols)]
+    df, cyc, cyc_order = _norm_cycle(df)
+    palette = _viridis_palette(cyc_order)
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.2))
+    sns.boxplot(
+        ax=ax, data=df, x="Protocol", y="CS_min_avoidance", hue=cyc,
+        order=protocols, hue_order=cyc_order,
+        palette=palette, fill=False, width=0.62, fliersize=2, linewidth=1.4,
+        gap=0.08,
     )
+    ax.axhline(0, color="red", linestyle=":", linewidth=2)
+    ax.set_xlabel("Protocol")
+    ax.set_ylabel("Learning Index (LI)")
+    ax.set_title("CS− elicited avoidance", fontsize=12)
+    ax.legend(title="NbCycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
+              fontsize=9, title_fontsize=10, frameon=False)
+    apply_theme(ax)
+    fig.tight_layout()
+    return fig
 
 
-def make_supp3(data: dict) -> plt.Figure:
-    """Supp 3 — Reversal learning (placeholder — simulation data pending)."""
-    return _placeholder_fig(
-        "Supp Fig 3 — Reversal learning\n\n"
-        "Simulation data not yet available.\n"
-        "Expected: model output comparing reversal\n"
-        "performance with and without APL modulation."
-    )
+def make_supp3(data: dict, protocols=("DC", "RL")) -> plt.Figure:
+    """Supp 3 — Differential Conditioning followed by Reversal Learning (RL),
+    (a) with and (b) without KC activity modulation.  RL is solved only when KC
+    modulation is present (RL improves across cycles); without it, RL stays flat."""
+    protocols = list(protocols)
+    panels = [
+        (data["fig1c_kc"].copy(),   "(a) With KC's activity modulation"),
+        (data["fig1c_trad"].copy(), "(b) Without KC's activity modulation"),
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)
+    handles = labels = None
+    for ax, (df, title) in zip(axes, panels):
+        df = df[df["Protocol"].isin(protocols)].copy()
+        df, cyc, cyc_order = _norm_cycle(df)
+        palette = _viridis_palette(cyc_order)
+        sns.boxplot(
+            ax=ax, data=df, x="Protocol", y="IP", hue=cyc,
+            order=protocols, hue_order=cyc_order,
+            palette=palette, fill=False, width=0.62, fliersize=2,
+            linewidth=1.4, gap=0.08,
+        )
+        ax.axhline(0, color="red", linestyle=":", linewidth=2)
+        ax.set_title(title, fontsize=12)
+        ax.set_xlabel("Protocol")
+        ax.set_ylabel("Learning Index (LI)" if ax is axes[0] else "")
+        if handles is None:
+            handles, labels = ax.get_legend_handles_labels()
+        if ax.get_legend() is not None:
+            ax.get_legend().remove()
+        apply_theme(ax)
+
+    fig.legend(handles, labels, title="NbCycles", loc="center right",
+               fontsize=10, title_fontsize=10, frameon=False)
+    fig.tight_layout(rect=(0, 0, 0.9, 1.0))
+    return fig
 
 
 def make_supp4(data: dict) -> plt.Figure:
-    """Supp 4 — PF / PP behavioural (top) and simulated comparison (bottom)."""
+    """Supp 4 — PF / PP: (a) model performance across cycles (positive from the
+    first trial, i.e. solvable without APL), (b) behavioural PF / PP with APL
+    blocked (no effect: PF one control differs, PP n.s.)."""
+    fig, axd = plt.subplot_mosaic(
+        [["a", "a"], ["b1", "b2"]], figsize=(11, 9.5),
+    )
+
+    # ── (a) model PF / PP by training cycle ────────────────────────────────
+    axa = axd["a"]
+    dfm = data["fig1c_kc"].copy()
+    dfm = dfm[dfm["Protocol"].isin(["PF", "PP"])]
+    dfm, cyc, cyc_order = _norm_cycle(dfm)
+    sns.boxplot(
+        ax=axa, data=dfm, x="Protocol", y="IP", hue=cyc,
+        order=["PF", "PP"], hue_order=cyc_order,
+        palette=_viridis_palette(cyc_order),
+        fill=False, width=0.6, fliersize=2, linewidth=1.4, gap=0.08,
+    )
+    axa.axhline(0, color="red", linestyle=":", linewidth=2)
+    axa.set_xlabel("Protocol")
+    axa.set_ylabel("Learning Index (LI)")
+    axa.legend(title="NbCycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
+               fontsize=9, title_fontsize=10, frameon=False)
+    apply_theme(axa)
+
+    # ── (b) behavioural PF / PP with APL blocked ───────────────────────────
     df_beh = data["fig2"].copy()
-    df_beh = df_beh[df_beh["Para"].isin(["Positive Featuring", "Positive Patterning"])]
-    beh_order = ["Positive Featuring", "Positive Patterning"]
     beh_brackets = {
         "Positive Featuring":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
         "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")],
     }
-
-    df_mod = data["model_comp"].copy()
-    df_mod = df_mod[df_mod["Protocol"].isin(["PF", "PP"])]
-    cyc_col = "NbCycles"
-    max_cyc = sorted(df_mod[cyc_col].unique(),
-                     key=lambda s: int("".join(filter(str.isdigit, str(s))) or "0"))[-1]
-    df_mod = df_mod[df_mod[cyc_col] == max_cyc]
-    cond_order = [c for c in ["Control", "Inhibited APL"]
-                  if c in df_mod["Condition"].unique()]
-    if not cond_order:
-        cond_order = sorted(df_mod["Condition"].unique())
-    cond_palette = {"Control": "#404040", "Inhibited APL": "#cc0000"}
-
-    fig, axes = plt.subplots(2, 2, figsize=(10, 10), sharey="row")
-
-    for ax, para in zip(axes[0], beh_order):
+    for key, para in [("b1", "Positive Featuring"), ("b2", "Positive Patterning")]:
+        ax = axd[key]
         sub = df_beh[df_beh["Para"] == para]
         col = _odtest_col(sub)
         jitter_boxplot(
@@ -567,29 +641,19 @@ def make_supp4(data: dict) -> plt.Figure:
             hue=col if col in sub.columns else None,
             hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
             ylim=(-0.3, 2.0),
-            ylabel="Performance Index (PI)" if ax is axes[0][0] else "",
+            ylabel="Relative Performance Index (PI)" if key == "b1" else "",
         )
-        ax.set_title(para, fontsize=11)
+        ax.set_title(para, fontsize=12)
         for x1, x2, y, label in beh_brackets.get(para, []):
             draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
-    _odtest_legend(axes[0][-1], df_beh, _odtest_col(df_beh))
+    _odtest_legend(axd["b2"], df_beh, _odtest_col(df_beh),
+                   loc="center left", bbox_to_anchor=(1.01, 0.5))
 
-    for ax, proto in zip(axes[1], ["PF", "PP"]):
-        sub = df_mod[df_mod["Protocol"] == proto]
-        sns.boxplot(
-            ax=ax, data=sub, x="Condition", y="IP",
-            order=cond_order, hue="Condition", hue_order=cond_order,
-            palette={c: cond_palette.get(c, "#808080") for c in cond_order},
-            fill=False, legend=False, width=0.6, fliersize=0, linewidth=1.5,
-        )
-        ax.axhline(0, color="red", linestyle=":", linewidth=2)
-        ax.set_title(f"Simulated {proto}", fontsize=11)
-        ax.set_ylim(-310, 310)
-        ax.set_ylabel("Learning Index (LI)" if ax is axes[1][0] else "")
-        ax.set_xlabel("")
-        apply_theme(ax)
-
-    fig.tight_layout(w_pad=0.3, h_pad=1.0)
+    fig.tight_layout(rect=(0, 0, 0.9, 1.0), h_pad=2.5)
+    for key, letter in [("a", "a)"), ("b1", "b)")]:
+        axd[key].annotate(letter, xy=(0, 1), xycoords="axes fraction",
+                          xytext=(-58, 8), textcoords="offset points",
+                          fontsize=14, fontweight="bold", annotation_clip=False)
     return fig
 
 

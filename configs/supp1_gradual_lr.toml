@@ -1,0 +1,43 @@
+# Supplementary Fig S1 — "gradual acquisition" control.
+# No KC activity modulation (cr_cs_minus = lr_cs_minus = cr_cs_plus = 0), exactly
+# like traditional_model.toml, EXCEPT the CS+ association is learned with a
+# sub-maximal rate (lr_cs_plus < 1).  A non-maximal learning rate makes the
+# standard CS+/US plasticity build up gradually across trials, producing a
+# trial effect.  This tests whether ordinary gradual acquisition (rather than
+# the targeted KC modulation of the main model) could explain the behaviour.
+# Result: DC and NF improve across trials, but NP does not — so this mechanism
+# cannot account for gradual NP acquisition.
+
+[glomeruli]
+gl = 49
+pn_per_gl = 3
+n_gl = 0.69
+compound_spike_t = 0.40
+
+[ss_odor]
+pa = 0.8
+ss_odor_mode = "synthetic"
+
+[mushroom_body]
+n_kc = 2000
+connect = 0.043
+
+[apl]
+papl_test = 6.0
+papl_cs_minus = 6.0
+papl_cs_plus = 6.0
+spike_threshold = 1.2
+apl_inhib = 0.0
+cr_apl = 0.0
+
+[learning]
+lr_cs_plus = 0.4      # sub-maximal → CS+ association acquired gradually across trials
+cr_cs_minus = 0.0     # KC modulation OFF
+cr_cs_plus = 0.0
+lr_cs_minus = 0.0     # KC modulation OFF
+cs_minus_mode = "app_repot"
+
+[simulation]
+cycles = 5
+trials = 100
+n_jobs = -1
