@@ -39,6 +39,7 @@ from apl_kc_targeted_inhibition.model import (
 TRIALS = 100
 CYCLES = 5
 PROTOS = ["DC", "NF", "NP"]
+_XTICK = {"NF": "FND", "PF": "FPD"}   # paper terminology on the x-axis
 
 ROW_LABELS = [
     "APL never engaged",
@@ -132,8 +133,9 @@ def main():
                 ax.set_title(COL_LABELS[c], fontsize=11, fontweight="bold", pad=10)
             ax.set_ylabel("Learning Index (LI)" if c == 0 else "")
             ax.set_xlabel("Protocol" if r == 2 else "")
-            for tick in ax.get_xticklabels():
-                tick.set_fontweight("bold")
+            ax.set_xticklabels(
+                [_XTICK.get(t.get_text(), t.get_text()) for t in ax.get_xticklabels()],
+                fontweight="bold")
             # panel letter a) .. i) (row-major)
             ax.text(0.02, 0.97, f"{chr(97 + r * 3 + c)})",
                     transform=ax.transAxes, fontsize=12, fontweight="bold",
