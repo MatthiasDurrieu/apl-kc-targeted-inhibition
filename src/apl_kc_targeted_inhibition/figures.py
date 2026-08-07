@@ -794,6 +794,38 @@ def make_supp6(data: dict) -> plt.Figure:
     return fig
 
 
+def make_fig2_allparadigms(data: dict) -> plt.Figure:
+    """Version B Fig 2 — behavioural test of the model's predictions across all
+    five paradigms (APL silenced during training, standard protocol). APL
+    silencing impairs only the ambiguous cases NP and FND, not DC, FPD or PP."""
+    disp = {"Differential Conditioning": "DC", "Negative Featuring": "FND",
+            "Negative Patterning": "NP", "Positive Featuring": "FPD",
+            "Positive Patterning": "PP"}
+    frames = []
+    for key in ("fig1", "fig2"):                       # DC/FND/NP  and  FPD/PP/SS
+        df = data[key].copy()
+        oc = _odtest_col(df)
+        sub = df[df["Para"].isin(disp)].copy()
+        sub["P"] = sub["Para"].map(disp)
+        frames.append(sub[["P", "Genotype", "IP", oc]].rename(columns={oc: "OdTest"}))
+    comb = pd.concat(frames, ignore_index=True)
+
+    E, C1, C2 = "ShiXIIIxVT43924", "ShiXIIIxCS", "CSxVT43924"
+    brackets = {
+        "DC":  [(C1, C2, 1.65, "n.s")],
+        "FND": [(C1, E, 1.45, "*"), (E, C2, 1.75, "**")],
+        "NP":  [(C1, E, 0.80, "*"), (E, C2, 1.05, "*")],
+        "FPD": [(C1, E, 1.55, "*")],
+        "PP":  [(C1, C2, 1.65, "n.s")],
+    }
+    return _faceted_jitter(
+        comb, "P", ["DC", "FND", "NP", "FPD", "PP"], brackets,
+        ncols=5, figsize=(18, 5), ylim=(-0.4, 2.0),
+        ylabel="Relative Performance Index (PI)",
+        odtest_col="OdTest", show_legend=True,
+    )
+
+
 # ── Figure registry ────────────────────────────────────────────────────────────
 
 FIGURES: dict = {
@@ -805,6 +837,7 @@ FIGURES: dict = {
     "fig1c_modelfirst": lambda data: make_fig1c(
         data, protocols=("DC", "NF", "NP", "PF", "PP")),
     "fig6_pp_behaviour": make_fig6_pp_behaviour,
+    "fig2_allparadigms": make_fig2_allparadigms,   # Version B consolidated behaviour
     "fig2":   make_fig2,
     "fig3":   make_fig3,
     "fig4a":  make_fig4a,
