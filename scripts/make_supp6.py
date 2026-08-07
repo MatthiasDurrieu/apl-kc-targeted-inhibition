@@ -29,6 +29,8 @@ from apl_kc_targeted_inhibition.model import (
 TRIALS = 100
 CYCLES = 5
 PROTOS = ["DC", "NF", "NP", "PF", "PP"]
+# paper terminology on the x-axis (Feature-Negative/Positive Discrimination)
+_XTICK = {"NF": "FND", "PF": "FPD"}
 
 # dual opposing-trace model (no KC modulation)
 # lr_cs_minus (opposing-trace rate) calibrated so that, under normal APL (panel a),
@@ -92,8 +94,9 @@ def main():
         ax.set_title(title, fontsize=12, fontweight="bold", loc="left")
         ax.set_ylabel("Learning Index (LI)")
         ax.set_xlabel("Protocol")
-        for tick in ax.get_xticklabels():
-            tick.set_fontweight("bold")
+        ax.set_xticklabels(
+            [_XTICK.get(t.get_text(), t.get_text()) for t in ax.get_xticklabels()],
+            fontweight="bold")
 
     handles = [plt.Line2D([0], [0], color=palette[str(c)], lw=2.5, label=str(c))
                for c in range(1, CYCLES + 1)]
