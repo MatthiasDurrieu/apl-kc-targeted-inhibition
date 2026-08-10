@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the Figure 1 schematic (hand-authored in Inkscape) for LaTeX.
 
-Master file:  SVG_figs/Fig1_panel_a.svg   (edit this in Inkscape)
+Master file:  figures/svg/Fig1_panel_a.svg   (edit this in Inkscape)
 
 This step produces a print-ready copy that:
   1. removes the baked-in "a)" panel label  (LaTeX subcaption adds a/b/c), and
@@ -57,7 +57,7 @@ def build_export_svg(master: Path, out_svg: Path) -> None:
 
 def main() -> None:
     repo = Path(__file__).resolve().parents[1]
-    master = repo / "SVG_figs" / "Fig1_panel_a.svg"
+    master = repo / "figures" / "svg" / "Fig1_panel_a.svg"
     out_svg = repo / "figures" / "svg" / "fig1_schematic_export.svg"
     out_pdf = Path(sys.argv[1]) if len(sys.argv) > 1 else repo / "figures" / "pdf" / "fig1_schematic.pdf"
 
