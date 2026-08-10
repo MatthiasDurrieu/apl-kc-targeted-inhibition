@@ -1,11 +1,10 @@
 #!/usr/bin/env python
 """Behavioural-statistics analysis (Python implementation).
 
-This is one of two parallel implementations of the behavioural analysis in this
-repository: the original analysis in R (R/Art2_Stats.Rmd, R/Article2Stats.R) and
-this numpy/pandas version.  Running both is a cross-check that every reported
-statistic is correct; the ``R implementation gives:`` lines below show the
-values obtained with the R code for side-by-side comparison.
+This is the canonical implementation of the behavioural analysis: every
+statistic quoted in the manuscript is produced here.  A parallel implementation
+in R (``R/stats/``) fits the same AICc-selected models and is retained as the
+original analysis code; ``scripts/verify_stats.py`` runs the two side by side.
 
 For every experiment it (1) selects the covariate structure by AICc among a
 candidate set, (2) runs the test dictated by the biological question — a
@@ -13,6 +12,13 @@ genotype comparison (one-way, "does the manipulation abolish performance?") or a
 condition x cycle interaction ("does the manipulation affect improvement across
 repetitions?") — (3) runs Tukey HSD post-hoc where relevant, and (4) reports a
 one-sample t-test against chance (0) for every group, consistently.
+
+Figure/panel labels below follow the final manuscript numbering:
+    Fig 2b-f  APL block across the five paradigms (DC, FND, NP, FPD, PP)
+    Fig 3     GAD / TBH RNAi in APL, Negative Patterning
+    Fig 4b    APL block restricted to the CS+ or the CS- phase
+    Fig 5a    APL block, FND at one vs five cycles
+    Fig 5b    D2-receptor RNAi in APL, FND at one vs five cycles
 
 Outputs:
     STATS_REPORT.txt            full human-readable record (AICc tables etc.)
@@ -123,36 +129,53 @@ def genotype_experiment(name, hyp, df, order, covars, r_ref="", experimental=Non
                     n=res.grand_n, tukey=tuk, chance=chance, es=es_rows))
 
 
-def interaction_experiment(name, hyp, df, covars, r_ref="", contrasts=None):
+def interaction_experiment(name, hyp, df, covars, r_ref="", contrasts=None,
+                           factor2="NbCycle", test_label=None, nuisance=None):
+    """Cond x factor2 interaction (factor2 = NbCycle for repetition experiments,
+    PhaseBloc for the CS+/CS- phase experiment).
+
+    ``nuisance`` names a factor that is not part of the reported effect but whose
+    absence of an effect justifies pooling (Genotype, for the D2 experiment): it
+    is added to the selected model and tested, but the reported interaction comes
+    from the AICc-selected model itself.
+    """
     log("\n" + "=" * 72)
     log(f"{name}   [hypothesis: {hyp}]")
     if r_ref:
         log(f"   R implementation gives: {r_ref}")
-    base = ["Cond", "NbCycle", ("Cond", "NbCycle")]
+    base = ["Cond", factor2, ("Cond", factor2)]
     best, scored = select_model(df, base, covars)
     amin = scored[0][1]
     log("   AICc model selection:")
     for terms, a in scored[:8]:
         mark = "  <<" if a == amin else "    "
         log(f"     {mark} {_label(terms):40s} AICc={a:8.1f}  dAICc={a-amin:5.1f}")
-    res = st.anova_term(df, "IP", best, ("Cond", "NbCycle"))
-    rep = st.anova_term(df, "IP", best, "NbCycle")
+    res = st.anova_term(df, "IP", best, ("Cond", factor2))
+    rep = st.anova_term(df, "IP", best, factor2)
     log(f"   selected: IP ~ {_label(best)}")
-    log(f"   repetition (NbCycle):      F{rep.df1},{rep.df2} = {rep.f:.2f}   p = {st.fmt_p(rep.p)}")
+    log(f"   main effect ({factor2}):      F{rep.df1},{rep.df2} = {rep.f:.2f}   "
+        f"p = {st.fmt_p(rep.p)}")
     marg = "  <-- marginal: planned contrasts below" if 0.05 <= res.p < 0.1 else ""
-    log(f"   Cond×NbCycle interaction:  F{res.df1},{res.df2} = {res.f:.2f}   "
+    log(f"   Cond×{factor2} interaction:  F{res.df1},{res.df2} = {res.f:.2f}   "
         f"p = {st.fmt_p(res.p)}   (n={res.grand_n}){marg}")
+    nui = None
+    if nuisance:
+        nterms = list(best) + [nuisance]
+        nui = st.anova_term(df, "IP", nterms, nuisance)
+        log(f"   {nuisance} (added to the selected model, tested to justify pooling):"
+            f"  F{nui.df1},{nui.df2} = {nui.f:.2f}   p = {st.fmt_p(nui.p)}"
+            f"   [{df[nuisance].nunique()} levels]")
     con_rows = []
     if contrasts:
         log("   planned contrasts (estimated marginal means):")
-        for c in st.linear_contrasts(df, "IP", best, ["Cond", "NbCycle"], contrasts):
+        for c in st.linear_contrasts(df, "IP", best, ["Cond", factor2], contrasts):
             con_rows.append(c)
             log(f"     {c.label:32s} est={c.estimate:+.3f}  t({c.df})={c.t:+.2f}  p={st.fmt_p(c.p)}")
     OUT.append(dict(name=name, hyp=hyp, model=_label(best),
-                    test="Cond$\\times$cycle interaction",
+                    test=test_label or f"Cond$\\times${factor2} interaction",
                     stat=f"$F_{{{res.df1},{res.df2}}}={res.f:.2f}$", p=res.p,
                     n=res.grand_n, tukey=[], chance=[], contrasts=con_rows,
-                    repetition=rep))
+                    repetition=rep, nuisance=nui))
 
 
 def emit_latex():
@@ -161,22 +184,31 @@ def emit_latex():
         r"% Auto-generated by scripts/stats_report.py — do not edit by hand.",
         r"\begin{table}[htbp]\centering\scriptsize",
         r"\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}",
-        r"\begin{tabular}{@{}p{2.5cm}p{2.7cm}p{3.0cm}p{1.9cm}p{2.7cm}@{}}",
+        r"% needs \usepackage{array} for the >{\raggedright...} column type.",
+        r"\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}",
+        r"\begin{tabular}{@{}L{2.35cm}L{2.45cm}L{2.95cm}L{1.75cm}r L{2.35cm}@{}}",
         r"\toprule",
         r"\textbf{Experiment} & \textbf{Hypothesis} & \textbf{Model (AICc-selected)} "
-        r"& \textbf{Test} & \textbf{Result}\\",
+        r"& \textbf{Test} & \textbf{$n$} & \textbf{Result}\\",
         r"\midrule",
     ]
     for r in OUT:
         result = f"{r['stat']}, $p={_plx(r['p'])}$"
         lines.append(f"{r['name']} & {r['hyp']} & \\texttt{{{r['model']}}} & "
-                     f"{r['test']} & {result}\\\\")
+                     f"{r['test']} & {r['n']} & {result}\\\\")
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{Statistical analysis summary. For each experiment the covariate "
-              r"structure (device, experimental day, tested-odour pair) was selected by "
-              r"AICc among candidate models; the reported test follows the biological "
-              r"question. Full candidate-model AICc tables, post-hoc comparisons and "
-              r"one-sample tests against chance are in the reproducible analysis code.}",
+              r"structure (conditioning device, experimental day, tested-odour pair) was "
+              r"selected by AICc among a candidate set, and the reported test follows the "
+              r"biological question: a one-way comparison of genotypes where the question "
+              r"is whether a manipulation abolishes performance, and a "
+              r"condition\,$\times$\,factor interaction where it is whether a manipulation "
+              r"affects the change in performance. $n$ is the number of relative "
+              r"performance indices entering the model. The full candidate-model AICc "
+              r"tables, all Tukey HSD post-hoc comparisons, all one-sample $t$-tests "
+              r"against chance, the planned contrasts and the standardized effect sizes "
+              r"with bootstrap confidence intervals are given in \texttt{STATS\_REPORT.txt} "
+              r"in the accompanying repository (see Data and code availability).}",
               r"\label{tab:S1}", r"\end{table}"]
     Path("tables/table_s1_stats.tex").write_text("\n".join(lines))
     log("\nWrote tables/table_s1_stats.tex")
@@ -186,34 +218,60 @@ def main():
     read = lambda n: pd.read_csv(BEH / f"{n}.csv").rename(columns=lambda c: c.strip())
     f2 = read("apl_block_DC_NF_NP"); gt = read("rnai_gad_tbh_NP")
     f3 = read("apl_block_NF_1v5cycles"); f5 = read("apl_block_CS_selective_plot")
+    f5s = read("apl_block_CS_selective_stats")
     d2 = read("rnai_d2_NF_DC"); fpp = read("apl_block_SS_PF_PP")
 
     EXP = "ShiXIIIxVT43924"
-    genotype_experiment("Fig 2 --- DC (APL block)", "APL silencing $\\to$ DC?",
+
+    # ---- Fig 2: APL blocked throughout a five-cycle training, all five paradigms ----
+    genotype_experiment("Fig 2b --- DC (APL block)", "APL silencing $\\to$ DC?",
                         f2[f2.Para == "Differential Conditioning"], GENO3,
-                        ["OdTest", "Device"], "F2,33=2.58 p=0.09", experimental=EXP)
-    genotype_experiment("Fig 2 --- NP (APL block)", "APL silencing $\\to$ NP?",
+                        ["OdTest", "Device"], experimental=EXP)
+    genotype_experiment("Fig 2c --- FND (APL block)", "APL silencing $\\to$ FND?",
+                        f2[f2.Para == "Negative Featuring"], GENO3,
+                        ["OdTest", "Device"], experimental=EXP)
+    genotype_experiment("Fig 2d --- NP (APL block)", "APL silencing $\\to$ NP?",
                         f2[f2.Para == "Negative Patterning"], GENO3,
-                        ["OdTest", "Device"], "F2,45=5.25 p=0.009", experimental=EXP)
+                        ["OdTest", "Device"], experimental=EXP)
+    genotype_experiment("Fig 2e --- FPD (APL block)", "APL silencing $\\to$ FPD?",
+                        fpp[fpp.Para == "Positive Featuring"], GENO3, ["OdTest", "Device"],
+                        experimental=EXP)
+    genotype_experiment("Fig 2f --- PP (APL block)", "APL silencing $\\to$ PP?",
+                        fpp[fpp.Para == "Positive Patterning"], GENO3, ["OdTest", "Device"],
+                        experimental=EXP)
+
+    # ---- Fig 3: GAD / TBH knockdown in APL, Negative Patterning ----
     genotype_experiment("Fig 3 --- GAD-RNAi", "GABA loss $\\to$ NP?",
                         gt[gt.Genotype.isin(["CSxGAD_RNAi", "VT43924xGAD_RNAi", "VT43924xCS"])],
                         ["CSxGAD_RNAi", "VT43924xGAD_RNAi", "VT43924xCS"],
-                        ["OdorsTest", "Device"], "F2,61=20.67 p=1.4e-7",
-                        experimental="VT43924xGAD_RNAi")
-    genotype_experiment("Fig 3 --- TBH-RNAi", "Octopamine loss $\\to$ NP?",
+                        ["OdorsTest", "Device"], experimental="VT43924xGAD_RNAi")
+    genotype_experiment("Fig 3 --- T$\\beta$h-RNAi", "Octopamine loss $\\to$ NP?",
                         gt[gt.Genotype.isin(["CSxTBH_RNAi", "VT43924xTBH_RNAi", "VT43924xCS"])],
                         ["CSxTBH_RNAi", "VT43924xTBH_RNAi", "VT43924xCS"],
-                        ["OdorsTest", "Device"], "F2,62=2.11 p=0.13",
-                        experimental="VT43924xTBH_RNAi")
-    interaction_experiment("Fig 4a --- NF 1 vs 5 cycles",
-                           "APL silencing $\\to$ improvement across cycles?",
-                           f3, ["Genotype", "Device", "Exp"], "F1,77=6.57 p=0.012")
-    genotype_experiment("Fig 4c --- CS$-$ block", "APL block during CS$-$ $\\to$ NP?",
+                        ["OdorsTest", "Device"], experimental="VT43924xTBH_RNAi")
+
+    # ---- Fig 4b: APL blocked only during the CS- or only during the CS+ phase ----
+    genotype_experiment("Fig 4b --- CS$-$ block", "APL block during CS$-$ $\\to$ NP?",
                         f5[f5.Para == "CS-_Bloc"], GENO3, ["OdorsTest", "Device"],
-                        "F2,33=6.52 p=0.004", experimental=EXP)
-    genotype_experiment("Fig 4c --- CS+ block", "APL block during CS+ $\\to$ NP?",
+                        experimental=EXP)
+    genotype_experiment("Fig 4b --- CS+ block", "APL block during CS+ $\\to$ NP?",
                         f5[f5.Para == "CS+_Bloc"], GENO3, ["OdorsTest", "Device"],
-                        "F2,33=0.21 p=0.81", experimental=EXP)
+                        experimental=EXP)
+    interaction_experiment("Fig 4b --- CS$-$ vs CS+ phase",
+                           "Does the phase of APL block matter?",
+                           f5s, ["OdTest", "Device", "Exp"], factor2="PhaseBloc",
+                           test_label="Cond$\\times$phase interaction")
+
+    # ---- Fig 5a: APL blocked during training, FND at one vs five cycles ----
+    genotype_experiment("Fig 5a --- FND 1 cycle", "APL silencing $\\to$ one-cycle FND?",
+                        f3[f3.NbCycle == "1 cycle"], GENO3, ["OdTest", "Device"],
+                        experimental=EXP)
+    interaction_experiment("Fig 5a --- FND 1 vs 5 cycles",
+                           "APL silencing $\\to$ improvement across cycles?",
+                           f3, ["Genotype", "Device", "Exp"],
+                           test_label="Cond$\\times$cycle interaction")
+
+    # ---- Fig 5b: D2-receptor knockdown in APL, FND at one vs five cycles ----
     d2_contrasts = [
         ("repetition in controls (5c-1c)", {"Cond": "Ctrl", "NbCycle": "5 cycles"},
          {"Cond": "Ctrl", "NbCycle": "1 cycle"}),
@@ -224,17 +282,11 @@ def main():
         ("5 cycles: control vs D2-KD", {"Cond": "Ctrl", "NbCycle": "5 cycles"},
          {"Cond": "Mutant", "NbCycle": "5 cycles"}),
     ]
-    interaction_experiment("Fig 5 --- D2-RNAi (NF)",
+    interaction_experiment("Fig 5b --- D2-RNAi (FND)",
                            "D2 loss $\\to$ improvement across cycles?",
                            d2[d2.Para == "NegativeFeaturing"], ["Genotype", "Machine", "Exp"],
-                           "training F1,136=23.3; contrasts 7e-4/0.42/0.95/0.01",
-                           contrasts=d2_contrasts)
-    genotype_experiment("Supp 4 --- PP (APL block)", "APL silencing $\\to$ PP?",
-                        fpp[fpp.Para == "Positive Patterning"], GENO3, ["OdTest", "Device"],
-                        "F2,38=1.33 p=0.28", experimental=EXP)
-    genotype_experiment("Supp 4 --- PF (APL block)", "APL silencing $\\to$ PF?",
-                        fpp[fpp.Para == "Positive Featuring"], GENO3, ["OdTest", "Device"],
-                        "F2,44=5.37 p=0.008", experimental=EXP)
+                           contrasts=d2_contrasts, nuisance="Genotype",
+                           test_label="Cond$\\times$cycle interaction")
     emit_latex()
 
 

@@ -1,5 +1,5 @@
 # =============================================================================
-#  Figure 5 — D2 dopamine receptor in APL and improvement through repetition
+#  Figure 5b — D2 dopamine receptor in APL and improvement through repetition
 #  Question: does knocking down the D2 receptor in APL abolish the improvement
 #            of Feature-Negative discrimination across training cycles?
 #  Design:   condition (control vs D2-KD) x cycle-number (1 vs 5) factorial model.
@@ -15,12 +15,14 @@ for (col in c("Genotype", "NbCycle", "Cond", "Machine", "Exp"))
   if (col %in% names(d2)) d2[[col]] <- as.factor(d2[[col]])
 
 # ---- AICc model selection ---------------------------------------------------
-cat("Figure 5 — D2-RNAi, Feature-Negative discrimination\n")
+cat("Figure 5b — D2-RNAi, Feature-Negative Discrimination (FND)\n")
 models <- list(
   "Cond*NbCycle"                    = aov(IP ~ Cond * NbCycle, data = d2),
   "Cond*NbCycle + Exp"              = aov(IP ~ Cond * NbCycle + Exp, data = d2),
   "Cond*NbCycle + Machine"          = aov(IP ~ Cond * NbCycle + Machine, data = d2),
+  "Cond*NbCycle + Machine + Exp"    = aov(IP ~ Cond * NbCycle + Machine + Exp, data = d2),
   "Cond*NbCycle + Genotype"         = aov(IP ~ Cond * NbCycle + Genotype, data = d2),
+  "Cond*NbCycle + Genotype + Exp"   = aov(IP ~ Cond * NbCycle + Genotype + Exp, data = d2),
   "Cond*NbCycle + Genotype+Mach+Exp"= aov(IP ~ Cond * NbCycle + Genotype + Machine + Exp, data = d2)
 )
 best <- select_by_aicc(models)
@@ -28,6 +30,13 @@ best <- select_by_aicc(models)
 cat("\nANOVA (selected model): overall repetition effect (NbCycle) and the\n",
     "control x cycle interaction (marginal — see planned contrasts below):\n")
 print(anova(best))
+
+# ---- Does genotype matter?  Justifies pooling the five genotypes into --------
+#      controls vs D2 knockdown.  Genotype is added to the AICc-selected model
+#      and tested; the reported interaction above comes from the selected model.
+cat("\nGenotype added to the selected model (tested to justify pooling; the five\n",
+    "genotypes are the two D2-RNAi/VT43924 lines and their three controls):\n")
+print(Anova(update(best, . ~ . + Genotype), type = 2))
 
 # ---- Planned contrasts on estimated marginal means --------------------------
 cat("\nPlanned contrasts (estimated marginal means of Cond x NbCycle):\n")

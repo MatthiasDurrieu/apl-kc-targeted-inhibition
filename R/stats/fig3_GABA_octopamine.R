@@ -30,6 +30,10 @@ analyse_set <- function(genos, experimental, title) {
   cat("\nTukey HSD (genotype):\n"); print(TukeyHSD(aov(IP ~ Genotype, data = d), "Genotype"))
   cat("\n"); effect_sizes_vs_experimental(d, experimental)
   cat("\n"); chance_tests(d)
+
+  # Robustness check: linear mixed-effects model with random device / day.
+  cat("\nRobustness (LMM, random Device + Exp):\n")
+  print(Anova(lmer(IP ~ Genotype + (1 | Device) + (1 | Exp), data = d)))
 }
 
 analyse_set(c("CSxGAD_RNAi", "VT43924xGAD_RNAi", "VT43924xCS"),

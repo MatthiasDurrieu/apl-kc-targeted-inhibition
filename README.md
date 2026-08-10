@@ -10,10 +10,12 @@ It contains two things:
 1. the **statistics and figures** for the behavioural experiments, and
 2. the **computational model** formalizing the APL modulation of Kenyon Cells activity that reproduces the observed behavioral results.
 
-Everything comes in a **Python version (recommended)** and an **R implementation
-(legacy)** — R is the code originally used for the study, kept for reference; the
-Python version is the maintained, easy-to-run one. Both read the same data and
-produce the same numbers.
+Everything comes in a **Python version (canonical)** and an **R implementation
+(original)** — R is the code first used for the study, kept for reference; the
+Python version is the maintained one and is what produces the reported values.
+Both read the same data and fit the same AICc-selected models;
+`scripts/verify_stats.py` re-checks every value quoted in the paper against the
+raw data and exits non-zero if anything has drifted.
 
 ## Setup
 
@@ -30,6 +32,7 @@ uv sync --extra dev
 ```bash
 uv run python scripts/run_all_figures.py     # all figures → figures/{svg,pdf,png}/
 uv run python scripts/stats_report.py         # all statistics → STATS_REPORT.txt + Table S1
+uv run python scripts/verify_stats.py         # re-check every value quoted in the paper
 ```
 
 The raw data behind these lives in [`data/`](data/) — one tidy CSV per
@@ -80,7 +83,11 @@ Uniform and question-driven, identical across Python and R:
   condition × cycle-number interaction in a factorial model.
 
 Effect sizes (Cohen's *d*, Hedges' *g*) with bootstrap 95% CIs accompany the key
-comparisons. Full per-figure output is in `STATS_REPORT.txt`.
+comparisons, and every model is refitted as a linear mixed model with random
+intercepts for device and experimental day as a robustness check. Full
+per-figure output — AICc candidate tables, post-hoc comparisons, one-sample
+tests against chance, planned contrasts and effect sizes — is in
+`STATS_REPORT.txt`.
 
 ## Repository map
 

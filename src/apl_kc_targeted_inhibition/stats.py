@@ -220,10 +220,10 @@ def aicc_ols(rss: float, n: int, n_params: int) -> float:
 
 
 def fmt_p(p: float) -> str:
-    """Format a p-value for reporting."""
+    """Format a p-value for reporting (always at least two significant figures)."""
     if p < 1e-4:
         return f"{p:.1e}"
-    if p < 0.001:
+    if p < 0.01:
         return f"{p:.4f}"
     return f"{p:.3f}"
 
