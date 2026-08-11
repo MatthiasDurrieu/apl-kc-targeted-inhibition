@@ -14,7 +14,7 @@ ss_odor_mode = "synthetic"
 
 [mushroom_body]
 n_kc = 2000
-connect = 0.043
+connect = 0.046
 
 [apl]
 papl_test = 1.0      # no APL sparse coding

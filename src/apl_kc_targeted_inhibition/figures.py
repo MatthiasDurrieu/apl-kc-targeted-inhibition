@@ -252,7 +252,7 @@ def make_fig1b(data: dict) -> plt.Figure:
     """Fig 1b — Model with KC activity modulation across training cycles."""
     return _model_boxplot_by_cycle(
         data["model_kc"].copy(),
-        "KC activity modulation model",
+        "Targeted KC modulation model",
     )
 
 
@@ -278,7 +278,7 @@ def make_fig1c(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
     protocols = list(protocols)
     panels = [
         (data["fig1c_trad"].copy(), "Traditional model"),
-        (data["fig1c_kc"].copy(),   "With KC's activity modulation"),
+        (data["fig1c_kc"].copy(),   "With targeted KC modulation"),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)
@@ -597,8 +597,8 @@ def make_supp3(data: dict, protocols=("DC", "RL")) -> plt.Figure:
     modulation is present (RL improves across cycles); without it, RL stays flat."""
     protocols = list(protocols)
     panels = [
-        (data["fig1c_kc"].copy(),   "(a) With KC's activity modulation"),
-        (data["fig1c_trad"].copy(), "(b) Without KC's activity modulation"),
+        (data["fig1c_kc"].copy(),   "(a) With targeted KC modulation"),
+        (data["fig1c_trad"].copy(), "(b) Without targeted KC modulation"),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)

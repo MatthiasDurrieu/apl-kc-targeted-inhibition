@@ -10,7 +10,7 @@ ROWS  = when APL is engaged:
 
 COLUMNS = which APL function is active:
   C1  Sparse coding alone          (divisive inhibition; no across-trial KC plasticity)
-  C2  KC activity modulation alone (across-trial KC->MBON plasticity; dense code, no sparse coding)
+  C2  Targeted KC modulation alone (across-trial KC->MBON plasticity; dense code, no sparse coding)
   C3  Sparse coding + KC modulation (both)
 
 Message: sparse coding alone is flat across trials and cannot solve NP (even when
@@ -48,8 +48,8 @@ ROW_LABELS = [
 ]
 COL_LABELS = [
     "Sparse coding alone",
-    "KC activity modulation alone",
-    "Sparse coding + KC activity modulation",
+    "Targeted KC modulation alone",
+    "Sparse coding + targeted KC modulation",
 ]
 
 # 9 cells (row, col) -> full SimConfig field overrides.

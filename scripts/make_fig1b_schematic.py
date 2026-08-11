@@ -271,7 +271,7 @@ def build_svg() -> str:
 
     # ---- two circuit sub-panels ----------------------------------------------
     out.append(subpanel(180, 30, "Traditional model", modulated=False))
-    out.append(subpanel(620, 30, "Model with KC's activity modulation",
+    out.append(subpanel(620, 30, "Model with targeted KC modulation",
                         modulated=True))
 
     # ---- avoidance charts -----------------------------------------------------
