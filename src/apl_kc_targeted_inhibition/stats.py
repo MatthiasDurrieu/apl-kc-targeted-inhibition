@@ -377,17 +377,51 @@ def linear_contrasts(df, y_col, terms, cell_factors, contrasts):
     return out
 
 
+def tukey_hsd_model(df, y_col, terms, factor, order) -> list[TukeyPair]:
+    """Tukey HSD across the levels of `factor`, as contrasts on the same
+    (covariate-adjusted) model used for the reported ANOVA F -- not on raw,
+    unadjusted group means as `tukey_hsd` does.
+
+    Each pairwise estimate and its SE come from `linear_contrasts` (an
+    emmeans-style contrast on the fitted model); for a factor with no
+    covariates and one contrast at a time this SE is algebraically identical
+    to the classic Tukey-Kramer SE, so q = |t| * sqrt(2) recovers the
+    standard studentized-range statistic and generalizes correctly when
+    covariates are present.
+    """
+    pairs = [(order[i], order[j]) for i in range(len(order)) for j in range(i + 1, len(order))]
+    contrasts = [(f"{a} vs {b}", {factor: a}, {factor: b}) for a, b in pairs]
+    raw = linear_contrasts(df, y_col, terms, [factor], contrasts)
+    k = len(order)
+    out = []
+    for (a, b), c in zip(pairs, raw):
+        q = abs(c.t) * math.sqrt(2)
+        out.append(TukeyPair(a, b, c.estimate, tukey_p(q, k, c.df)))
+    return out
+
+
 def anova_term(df, y_col, terms, target):
-    """F-test for `target` term: drop its block from the full model and refit."""
-    import numpy as _np
+    """F-test for `target` term: drop its block from the full model and refit.
+
+    Degrees of freedom come from the design matrix's rank, not its column
+    count: a covariate that is nested in (or otherwise aliased with) another
+    term — e.g. a batch factor that determines training-cycle number, or a
+    coarser condition factor derived from a finer genotype factor — makes the
+    full model column-rank-deficient, so `target`'s block can contribute
+    fewer independent columns than it has. If `target` is fully aliased with
+    the remaining terms (df1 <= 0), the effect is not estimable.
+    """
     d = df.dropna(subset=[y_col] + _term_factors(terms))
     y = d[y_col].values.astype(float)
     full, blocks = design_matrix(d, terms)
+    rank_full = np.linalg.matrix_rank(full)
     ssr_full = _ssr(full, y)
-    df_res = len(y) - full.shape[1]
-    keep = [_np.ones((len(d), 1))] + [blocks[t] for t in terms
+    df_res = len(y) - rank_full
+    keep = [np.ones((len(d), 1))] + [blocks[t] for t in terms
                                       if t != target and blocks[t].shape[1]]
-    reduced = _np.hstack(keep)
-    df1 = blocks[target].shape[1]
+    reduced = np.hstack(keep)
+    df1 = rank_full - np.linalg.matrix_rank(reduced)
+    if df1 <= 0:
+        return AnovaResult(float("nan"), 0, df_res, float("nan"), len(y))
     f = ((_ssr(reduced, y) - ssr_full) / df1) / (ssr_full / df_res)
     return AnovaResult(f, df1, df_res, f_sf(f, df1, df_res), len(y))

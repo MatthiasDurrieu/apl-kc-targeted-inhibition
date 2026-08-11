@@ -75,10 +75,15 @@ _BASELINE = _cell((1, 1, 1))                      # dense, no plasticity
 CELLS = {
     # Row 1 — APL never engaged: identical baseline in all three columns
     (0, 0): _BASELINE, (0, 1): _BASELINE, (0, 2): _BASELINE,
-    # Row 2 — APL always engaged (symmetric KC depression during CS+ AND CS-)
+    # Row 2 — APL always engaged (symmetric KC depression during CS+ AND CS-).
+    # cr_m/lr_m/mode match row 3 exactly (paper's rates); only cr_pi>0 (CS+ also
+    # depressed) distinguishes "always" from "CS--only", so the comparison
+    # isolates timing rather than mixing it with a different depression rate.
     (1, 0): _cell((6, 6, 6)),                                  # sparse coding alone
-    (1, 1): _cell((1, 1, 1), cr_m=0.3, cr_pi=0.3),             # KC modulation alone (dense)
-    (1, 2): _cell((6, 6, 6), cr_m=0.3, cr_pi=0.3),             # both
+    (1, 1): _cell((1, 1, 1), cr_m=0.10, cr_pi=0.10, lr_m=0.12,
+                  mode="app_repot"),                            # KC modulation alone (dense)
+    (1, 2): _cell((6, 6, 6), cr_m=0.10, cr_pi=0.10, lr_m=0.12,
+                  mode="app_repot"),                            # both
     # Row 3 — APL engaged only during CS- (targeted CS- inhibition + re-potentiation)
     (2, 0): _cell((6, 1, 6)),                                  # sparse coding alone (CS--selective)
     (2, 1): _cell((1, 1, 1), cr_m=0.10, lr_m=0.12, mode="app_repot"),  # KC modulation alone

@@ -81,7 +81,13 @@ def _design(df, terms):
 
 
 def model_f(df, terms, target):
-    """Type-II F for `target`: fit full model, drop the target block, refit."""
+    """Type-II F for `target`: fit full model, drop the target block, refit.
+
+    Degrees of freedom come from matrix rank, not column count: a covariate
+    aliased with another term (e.g. batch nested in cycle number, or a
+    coarser condition factor derived from genotype) makes the design matrix
+    column-rank-deficient.
+    """
     factors = sorted({t for tm in terms for t in ((tm,) if isinstance(tm, str) else tm)})
     d = df.dropna(subset=["IP"] + factors).copy()
     y = d["IP"].values.astype(float)
@@ -93,10 +99,13 @@ def model_f(df, terms, target):
         return float(r @ r)
 
     ssr_full = ssr(full)
-    df_res = len(y) - full.shape[1]
+    rank_full = np.linalg.matrix_rank(full)
+    df_res = len(y) - rank_full
     reduced = np.hstack([np.ones((len(d), 1))] +
                         [blocks[t] for t in terms if t != target and blocks[t].shape[1]])
-    df1 = blocks[target].shape[1]
+    df1 = rank_full - np.linalg.matrix_rank(reduced)
+    if df1 <= 0:
+        return float("nan"), 0, df_res, float("nan"), len(y)
     f = ((ssr(reduced) - ssr_full) / df1) / (ssr_full / df_res)
     return f, df1, df_res, st.f_sf(f, df1, df_res), len(y)
 
@@ -112,8 +121,8 @@ def genotype_check(title, sub, terms, want_f, want_p, want_n,
     _check("ANOVA p", p, want_p, rtol=P_RTOL)
     _check("n", n, want_n, tol=0)
     if tukey:
-        groups = {g: sub[sub.Genotype == g]["IP"].values for g in sub.Genotype.unique()}
-        got = {(t.a, t.b): t.p for t in st.tukey_hsd(groups)}
+        order = list(sub.Genotype.unique())
+        got = {(t.a, t.b): t.p for t in st.tukey_hsd_model(sub, "IP", terms, "Genotype", order)}
         for (a, b), want in tukey.items():
             val = got.get((a, b), got.get((b, a)))
             _check(f"Tukey {a} vs {b}", val, want, rtol=P_RTOL)
@@ -137,10 +146,10 @@ def interaction_check(title, df, terms, target, want_f, want_p, want_n):
 def main():
     beh = Path("data/behaviour")
     rd = lambda n: pd.read_csv(beh / f"{n}.csv").rename(columns=lambda c: c.strip())
-    f2 = rd("apl_block_DC_NF_NP"); fpp = rd("apl_block_SS_PF_PP")
+    f2 = rd("apl_block_DC_NF_NP"); fpp = rd("apl_block_PF_PP")
     gt = rd("rnai_gad_tbh_NP"); f3 = rd("apl_block_NF_1v5cycles")
     f5 = rd("apl_block_CS_selective_plot"); f5s = rd("apl_block_CS_selective_stats")
-    d2 = rd("rnai_d2_NF_DC")
+    d2 = rd("rnai_d2_NF")
 
     print("=" * 78)
     print("VERIFYING EVERY STATISTIC QUOTED IN THE MANUSCRIPT")
@@ -151,12 +160,12 @@ def main():
                    ["Genotype"], 2.58, 0.091, 36,
                    chance={"ShiXIIIxCS": 2.1e-5, "ShiXIIIxVT43924": 1.03e-4,
                            "CSxVT43924": 1.15e-4})
-    genotype_check("Fig 2c — FND (APL block)", f2[f2.Para == "Negative Featuring"],
+    genotype_check("Fig 2c — FND (APL block)", f2[f2.Para == "Feature-Negative Discrimination"],
                    ["Genotype"], 7.71, 0.0012, 51,
                    tukey={("ShiXIIIxCS", "ShiXIIIxVT43924"): 0.025,
                           ("ShiXIIIxVT43924", "CSxVT43924"): 0.0011,
                           ("ShiXIIIxCS", "CSxVT43924"): 0.517},
-                   chance={"ShiXIIIxCS": 3.3e-7, "ShiXIIIxVT43924": 6.6e-4,
+                   chance={"ShiXIIIxCS": 3.3e-7, "ShiXIIIxVT43924": 6.797e-4,
                            "CSxVT43924": 4.6e-8})
     genotype_check("Fig 2d — NP (APL block)", f2[f2.Para == "Negative Patterning"],
                    ["Genotype"], 5.25, 0.0089, 48,
@@ -165,11 +174,11 @@ def main():
                           ("ShiXIIIxCS", "CSxVT43924"): 0.982},
                    chance={"ShiXIIIxCS": 3.1e-7, "ShiXIIIxVT43924": 0.129,
                            "CSxVT43924": 8.2e-6})
-    genotype_check("Fig 2e — FPD (APL block)", fpp[fpp.Para == "Positive Featuring"],
-                   ["Genotype", "Device"], 5.37, 0.008, 48,
-                   tukey={("ShiXIIIxCS", "ShiXIIIxVT43924"): 0.010,
-                          ("ShiXIIIxVT43924", "CSxVT43924"): 0.614,
-                          ("ShiXIIIxCS", "CSxVT43924"): 0.098},
+    genotype_check("Fig 2e — FPD (APL block)", fpp[fpp.Para == "Feature-Positive Discrimination"],
+                   ["Genotype", "Device"], 5.37, 0.00818, 48,
+                   tukey={("ShiXIIIxCS", "ShiXIIIxVT43924"): 0.0070,
+                          ("ShiXIIIxVT43924", "CSxVT43924"): 0.588,
+                          ("ShiXIIIxCS", "CSxVT43924"): 0.080},
                    chance={"ShiXIIIxCS": 6.0e-7, "ShiXIIIxVT43924": 1.0e-5,
                            "CSxVT43924": 1.8e-5})
     genotype_check("Fig 2f — PP (APL block)", fpp[fpp.Para == "Positive Patterning"],
@@ -182,9 +191,9 @@ def main():
     tbh = gt[gt.Genotype.isin(["CSxTBH_RNAi", "VT43924xTBH_RNAi", "VT43924xCS"])]
     genotype_check("Fig 3 — GAD-RNAi", gad, ["Genotype", "OdorsTest", "Device"],
                    20.68, 1.4e-7, 66,
-                   tukey={("CSxGAD_RNAi", "VT43924xGAD_RNAi"): 0.012,
-                          ("VT43924xGAD_RNAi", "VT43924xCS"): 5.3e-7,
-                          ("CSxGAD_RNAi", "VT43924xCS"): 0.013},
+                   tukey={("CSxGAD_RNAi", "VT43924xGAD_RNAi"): 0.0040,
+                          ("VT43924xGAD_RNAi", "VT43924xCS"): 6.6e-8,
+                          ("CSxGAD_RNAi", "VT43924xCS"): 0.0086},
                    chance={"CSxGAD_RNAi": 5.4e-5, "VT43924xGAD_RNAi": 0.745,
                            "VT43924xCS": 2.9e-7})
     genotype_check("Fig 3 — TBh-RNAi", tbh, ["Genotype", "OdorsTest", "Device"],
@@ -195,9 +204,9 @@ def main():
     # ── Fig 4b: APL blocked only during the CS- or only during the CS+ phase ──
     genotype_check("Fig 4b — CS- block", f5[f5.Para == "CS-_Bloc"],
                    ["Genotype", "OdorsTest", "Device"], 8.52, 0.0011, 36,
-                   tukey={("ShiXIIIxCS", "ShiXIIIxVT43924"): 0.004,
-                          ("ShiXIIIxVT43924", "CSxVT43924"): 0.034,
-                          ("ShiXIIIxCS", "CSxVT43924"): 0.689},
+                   tukey={("ShiXIIIxCS", "ShiXIIIxVT43924"): 0.0012,
+                          ("ShiXIIIxVT43924", "CSxVT43924"): 0.013,
+                          ("ShiXIIIxCS", "CSxVT43924"): 0.636},
                    chance={"ShiXIIIxCS": 6.4e-6, "ShiXIIIxVT43924": 0.084,
                            "CSxVT43924": 0.0013})
     genotype_check("Fig 4b — CS+ block", f5[f5.Para == "CS+_Bloc"], ["Genotype"],
@@ -215,10 +224,10 @@ def main():
                            "CSxVT43924": 0.0024})
     interaction_check("Fig 5a — Cond x cycle interaction", f3,
                       ["Cond", "NbCycle", ("Cond", "NbCycle"), "Exp"],
-                      ("Cond", "NbCycle"), 6.48, 0.013, 87)
+                      ("Cond", "NbCycle"), 6.57, 0.0123, 87)
 
     # ── Fig 5b: D2-receptor knockdown in APL, FND at one vs five cycles ──
-    d2nf = d2[d2.Para == "NegativeFeaturing"]
+    d2nf = d2[d2.Para == "Feature-Negative Discrimination"]
     interaction_check("Fig 5b — repetition main effect", d2nf,
                       ["Cond", "NbCycle", ("Cond", "NbCycle"), "Exp"],
                       "NbCycle", 12.11, 7.0e-4, 155)
@@ -227,7 +236,7 @@ def main():
                       ("Cond", "NbCycle"), 3.48, 0.064, 155)
     interaction_check("Fig 5b — genotype (pooling justification)", d2nf,
                       ["Cond", "NbCycle", ("Cond", "NbCycle"), "Exp", "Genotype"],
-                      "Genotype", 0.76, 0.553, 155)
+                      "Genotype", 1.02, 0.385, 155)
     print("\n### Fig 5b — planned contrasts (estimated marginal means)")
     want = {"repetition in controls (5c-1c)": 7.0e-4,
             "repetition in D2-KD (5c-1c)": 0.420,
@@ -253,8 +262,8 @@ def main():
     print("\n### Upper bounds quoted in the text (\"all p <= X\")")
     bounds = [
         ("Fig 2b DC, all genotypes",   f2[f2.Para == "Differential Conditioning"], 1.2e-4),
-        ("Fig 2c FND, all genotypes",  f2[f2.Para == "Negative Featuring"], 6.8e-4),
-        ("Fig 2e FPD, all genotypes",  fpp[fpp.Para == "Positive Featuring"], 6.8e-4),
+        ("Fig 2c FND, all genotypes",  f2[f2.Para == "Feature-Negative Discrimination"], 6.8e-4),
+        ("Fig 2e FPD, all genotypes",  fpp[fpp.Para == "Feature-Positive Discrimination"], 6.8e-4),
         ("Fig 2f PP, all genotypes",   fpp[fpp.Para == "Positive Patterning"], 6.8e-4),
         ("Fig 3 TBh, all genotypes",
          gt[gt.Genotype.isin(["CSxTBH_RNAi", "VT43924xTBH_RNAi", "VT43924xCS"])], 1.8e-3),

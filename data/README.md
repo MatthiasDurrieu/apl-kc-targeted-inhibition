@@ -21,13 +21,13 @@ shock-paired stimulus (learning), 0 = chance.
 
 | File | Experiment | Paradigms | Figure |
 |------|------------|-----------|--------|
-| `apl_block_DC_NF_NP.csv`          | APL silencing (Shibire) | Differential Conditioning, Negative Featuring, Negative Patterning | Fig 2 |
-| `apl_block_SS_PF_PP.csv`          | APL silencing | Similar Stimuli, Positive Featuring, Positive Patterning | Fig 2 / S4 |
+| `apl_block_DC_NF_NP.csv`          | APL silencing (Shibire) | Differential Conditioning, Feature-Negative Discrimination, Negative Patterning | Fig 2 |
+| `apl_block_PF_PP.csv`             | APL silencing | Feature-Positive Discrimination, Positive Patterning | Fig 2 |
 | `rnai_gad_tbh_NP.csv`             | GABA (Gad) & octopamine (Tbh) RNAi in APL | Negative Patterning | Fig 3 |
-| `apl_block_NF_1v5cycles.csv`      | APL silencing, 1 vs 5 training cycles | Negative Featuring | Fig 4a |
+| `apl_block_NF_1v5cycles.csv`      | APL silencing, 1 vs 5 training cycles | Feature-Negative Discrimination | Fig 4a |
 | `apl_block_CS_selective_plot.csv` | APL silencing during CS+ only / CS− only (per-group means) | CS-selective block | Fig 4c |
 | `apl_block_CS_selective_stats.csv`| Same experiment, trial-level with paired/unpaired scores | CS-selective block | Fig 4c stats |
-| `rnai_d2_NF_DC.csv`               | Dopamine D2 receptor RNAi (BDSC 26001, 50621) | Negative Featuring, Differential Conditioning | Fig 5 |
+| `rnai_d2_NF.csv`                  | Dopamine D2 receptor RNAi (BDSC 26001, 50621) | Feature-Negative Discrimination | Fig 5 |
 
 ### Column dictionary (behaviour)
 
@@ -36,7 +36,7 @@ shock-paired stimulus (learning), 0 = chance.
 | `IP` | Performance index (behavioural readout; + = avoidance/learning, 0 = chance) |
 | `Genotype` | Fly line, `UASxGal4` notation (e.g. `ShiXIIIxVT43924` = experimental; `ShiXIIIxCS`, `CSxVT43924` = genetic controls) |
 | `Cond` | Coarse condition label: `Ctrl` vs `Mutant` (or `Mutant_Gad` / `Mutant_Tbh` in the RNAi set) |
-| `Para` | Conditioning paradigm (e.g. `Negative Featuring`, `Negative Patterning`, `Differential Conditioning`, …) |
+| `Para` | Conditioning paradigm (e.g. `Feature-Negative Discrimination`, `Negative Patterning`, `Differential Conditioning`, …) |
 | `NbCycle` | Training repetition (`1 cycle` vs `5 cycles`), where the experiment manipulates it |
 | `PhaseBloc` | Which phase APL was silenced during (`CSplus_Bloc` vs `CSminus_Bloc`) |
 | `OdTest` / `OdorsTest` | Odour pair / side tested (batch covariate) |

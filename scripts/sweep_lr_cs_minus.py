@@ -30,7 +30,7 @@ COLORS    = plt.cm.plasma(np.linspace(0.1, 0.85, len(LR_VALUES)))
 
 
 def run_lr(lr: float) -> pd.DataFrame:
-    base = SimConfig.from_toml("model_config.toml")
+    base = SimConfig.from_toml("configs/default.toml")
     base.trials    = TRIALS
     base.cycles    = CYCLES
     base.n_jobs      = N_JOBS

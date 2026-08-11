@@ -55,7 +55,7 @@ def base_config(trials: int, **over) -> SimConfig:
     """configs/default.toml, overridable."""
     params = dict(
         gl=49, pn_per_gl=3, n_gl=0.69, compound_spike_t=0.40,
-        n_kc=2000, connect=0.043,
+        n_kc=2000, connect=0.046,
         papl_test=6.0, papl_cs_minus=6.0, papl_cs_plus=6.0,
         spike_threshold=1.2, apl_inhib=0.0, cr_apl=0.0,
         lr_cs_plus=1.0, cr_cs_plus=0.0,
@@ -79,7 +79,9 @@ def run_variant(cr_m: float, lr_m: float, trials: int, connect: float) -> pd.Dat
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=100)
-    ap.add_argument("--connect", type=float, default=0.043)
+    ap.add_argument("--connect", type=float, default=0.046,
+                    help="PN->KC connection probability (default: the "
+                         "configs/default.toml value used for every other figure)")
     ap.add_argument("--out", default="figures")
     args = ap.parse_args()
 

@@ -243,7 +243,7 @@ with st.sidebar:
     with st.expander("Advanced / Architecture"):
         n_kc    = st.slider("Kenyon cells", 200, 4000, 2000, 100, key="n_kc",
                              help="Number of KCs in the Mushroom Body. Default 2000 matches Drosophila anatomy.")
-        connect = st.number_input("PN→KC connectivity", 0.01, 0.15, 0.043, 0.001,
+        connect = st.number_input("PN→KC connectivity", 0.01, 0.15, 0.046, 0.001,
                                    format="%.3f", key="connect",
                                    help="Probability that a given PN synapses onto a given KC. Default 0.043 → ~8.8 % KCs active at PAPL=1.")
         mbon_mode = st.selectbox(

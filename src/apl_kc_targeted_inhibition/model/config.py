@@ -1,4 +1,9 @@
-"""SimConfig — typed parameter container loaded from model_config.toml."""
+"""SimConfig — typed parameter container loaded from a TOML file in ``configs/``.
+
+The dataclass defaults below mirror ``configs/default.toml``, i.e. the
+configuration that produced every model figure in the manuscript, so that a bare
+``SimConfig()`` and ``SimConfig.from_toml("configs/default.toml")`` agree.
+"""
 
 from __future__ import annotations
 
@@ -21,22 +26,22 @@ class SimConfig:
 
     # Mushroom Body
     n_kc: int = 2000
-    connect: float = 0.043
+    connect: float = 0.046
 
     # APL
     papl_test: float = 6.0
     papl_cs_minus: float = 6.0
-    papl_cs_plus: float = 5.5
+    papl_cs_plus: float = 6.0
     spike_threshold: float = 1.2
     apl_inhib: float = 0.0
     cr_apl: float = 0.0
 
     # Learning
     lr_cs_plus: float = 1.0
-    cr_cs_minus: float = 0.3    # KcCoef depression rate during CS− (targeted inhibition)
-    cr_cs_plus: float = 0.1     # KcCoef potentiation rate during CS+
+    cr_cs_minus: float = 0.10   # KcCoef depression rate during CS− (targeted inhibition)
+    cr_cs_plus: float = 0.0     # KcCoef potentiation rate during CS+ (off in the paper model)
     cr_cs_plus_inhib: float = 0.0  # KcCoef depression rate during CS+ (APL active during CS+)
-    lr_cs_minus: float = 0.0
+    lr_cs_minus: float = 0.12
 
     # MBON architecture
     # "two"  : two MBONs, choice = Σ(MBON_app − MBON_av) × rKC
@@ -53,7 +58,7 @@ class SimConfig:
     #               KC→MBON_approach weight recovers / overshoots baseline during CS−
     #               At test: choice = Σ(mbon_app − mbon_av) with mbon_av frozen at 1
     #               = Σ(mbon_app − 1) × rKC × kc_coef
-    cs_minus_mode: str = "av_mbon"
+    cs_minus_mode: str = "app_repot"
 
     # Simulation
     cycles: int = 5
@@ -66,7 +71,7 @@ class SimConfig:
         return self.gl * self.pn_per_gl
 
     @classmethod
-    def from_toml(cls, path: Path | str = "model_config.toml") -> "SimConfig":
+    def from_toml(cls, path: Path | str = "configs/default.toml") -> "SimConfig":
         path = Path(path)
         with open(path, "rb") as f:
             raw = tomllib.load(f)

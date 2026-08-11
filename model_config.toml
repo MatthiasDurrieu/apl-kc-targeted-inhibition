@@ -1,35 +1,49 @@
-# Mushroom Body simulation configuration
-# All parameters from Durrieu et al. (2025), faithful to LearningModel_3_2_MBONS.R
+# DEPRECATED — kept only so that older commands still run.
+#
+# This file used to hold an early parameter set that does NOT reproduce any
+# figure in the manuscript.  It is now an exact mirror of `configs/default.toml`,
+# which is the configuration cited in the Materials & Methods and used for every
+# model figure in the paper.  Edit `configs/default.toml`, not this file.
+#
+# Default model — two APL-driven mechanisms (most parsimonious):
+#   1. Sparse coding: APL divisive inhibition (PAPL) during both CS+ and CS−
+#   2. KC→MBON weight plasticity driven by APL engagement/disengagement:
+#        CS+/US   → approach MBON depressed (lr_cs_plus; aversive conditioning)
+#        CS−/no-US → APL re-engages → (a) targeted inhibition (cr_cs_minus)
+#                                      (b) approach MBON re-potentiated above baseline
+#                                          (cs_minus_mode="app_repot", lr_cs_minus)
+# No KC potentiation (cr_cs_plus=0; no known biological mechanism).
 
 [glomeruli]
-gl = 49              # number of glomeruli (olfactory receptor neuron clusters)
-pn_per_gl = 3        # projection neurons per glomerulus
-n_gl = 0.69          # probability that a glomerulus is activated by an odor
-compound_spike_t = 0.40  # internal spike threshold used in CompoundGen binarisation
+gl = 49
+pn_per_gl = 3
+n_gl = 0.69
+compound_spike_t = 0.40
 
 [ss_odor]
-pa = 0.8             # P(GL active in OD2 | GL active in OD1) — controls odor similarity for SS paradigm
-ss_odor_mode = "synthetic"  # "synthetic" (CompoundGen) or "real" (DoOR receptor profiles)
+pa = 0.8
+ss_odor_mode = "synthetic"
 
 [mushroom_body]
-n_kc = 2000          # Kenyon Cell count (Aso et al., 2014)
-connect = 0.043      # PN→KC connection probability (~6.5 PNs per KC on average)
+n_kc = 2000
+connect = 0.046
 
 [apl]
-papl_test = 6.0      # APL inhibition strength during test (no learning)
-papl_cs_minus = 6.0  # APL strength for CS− presentations
-papl_cs_plus = 5.5   # APL strength for CS+ presentations (weaker = more KC fire)
-spike_threshold = 1.2  # KC spike threshold; PAPL=6 + SpikeT=1.2 → ~8.8% KCs active
-apl_inhib = 0.0      # per-trial reduction in papl_cs_plus after CS+ (set >0 to activate)
-cr_apl = 0.0         # rate of APL_coef increase per active KC after CS−
+papl_test = 6.0
+papl_cs_minus = 6.0
+papl_cs_plus = 6.0
+spike_threshold = 1.2
+apl_inhib = 0.0
+cr_apl = 0.0
 
 [learning]
-lr_cs_plus = 1.0     # MBON_approach depression rate for CS+ trials
-cr_cs_minus = 0.3    # KC synaptic weight depression rate for CS− trials (targeted inhibition)
-cr_cs_plus = 0.1     # KC synaptic weight potentiation rate for CS+ trials
-lr_cs_minus = 0.0    # MBON_avoidance depression rate for CS− trials (0 = inactive)
+lr_cs_plus = 1.0
+cr_cs_minus = 0.10    # targeted KC→MBON weight depression via APL during CS−
+cr_cs_plus = 0.0      # no KC potentiation (not biologically supported)
+lr_cs_minus = 0.12    # approach MBON re-potentiation rate (cs_minus_mode = "app_repot")
+cs_minus_mode = "app_repot"  # APL re-engagement during CS− re-potentiates approach MBON_app
 
 [simulation]
-cycles = 5           # training repetitions per trial
-trials = 100         # number of simulated flies
-n_jobs = -1          # parallel workers (-1 = all CPU cores, 1 = serial)
+cycles = 5
+trials = 100
+n_jobs = -1

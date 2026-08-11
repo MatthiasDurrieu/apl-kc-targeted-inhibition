@@ -33,6 +33,7 @@ from matplotlib.lines import Line2D
 
 from apl_kc_targeted_inhibition.plot_utils import (
     BOX_FILLS_3,
+    GENOTYPE_LABELS,
     GENOTYPE_ORDER,
     ODTEST_COLORS,
     ODTEST_MARKERS,
@@ -62,11 +63,11 @@ def load_all_data(data_dir: Path) -> dict:
     return {
         # Behavioural data (raw)
         "fig1":   rd(beh / "apl_block_DC_NF_NP.csv"),         # DC / NF / NP
-        "fig2":   rd(beh / "apl_block_SS_PF_PP.csv"),         # SS / PF / PP
+        "fig2":   rd(beh / "apl_block_PF_PP.csv"),            # PF / PP
         "fig3":   rd(beh / "apl_block_NF_1v5cycles.csv"),     # NF 1C vs 5C
         "fig5":   rd(beh / "apl_block_CS_selective_plot.csv"),  # CS+/CS- selective
         "gadtbh": rd(beh / "rnai_gad_tbh_NP.csv"),
-        "d2":     rd(beh / "rnai_d2_NF_DC.csv"),
+        "d2":     rd(beh / "rnai_d2_NF.csv"),
         # Model simulation outputs
         "fig1c_trad":         rd(mod / "model_fig1c_traditional.csv"),
         "fig1c_kc":           rd(mod / "model_fig1c_kc_modulation.csv"),
@@ -87,15 +88,14 @@ def load_all_data(data_dir: Path) -> dict:
 # Applied to every figure at save time so figures match the manuscript text.
 _XTICK_LABELS = {"NF": "FND", "PF": "FPD"}
 _TITLE_LABELS = {
-    "Negative Featuring": "Feature-Negative\nDiscrimination",
-    "Positive Featuring": "Feature-Positive\nDiscrimination",
+    "Feature-Negative Discrimination": "Feature-Negative\nDiscrimination",
+    "Feature-Positive Discrimination": "Feature-Positive\nDiscrimination",
 }
 
 
 def _apply_paper_labels(fig: plt.Figure) -> None:
-    """Relabel model protocol codes (NF→FND, PF→FPD) and behavioural facet
-    titles (Negative/Positive Featuring → Feature-Negative/Positive
-    Discrimination) so the figures use the manuscript's paradigm names."""
+    """Relabel model protocol codes (NF→FND, PF→FPD) and wrap long
+    behavioural facet titles onto two lines."""
     for ax in fig.axes:
         texts = [t.get_text() for t in ax.get_xticklabels()]
         if any(t in _XTICK_LABELS for t in texts):
@@ -182,6 +182,11 @@ def _faceted_jitter(df, para_col, para_order, brackets_by_para,
 
     if show_legend and last_hcol is not None:
         _odtest_legend(axes[len(para_order) - 1], df, last_hcol)
+        # Exclude the inset legend from tight_layout's bbox: it fits inside
+        # the shared ylim's empty headroom already, but tight_layout was
+        # shrinking just this one panel to give it extra margin, misaligning
+        # it against the other (legend-free) panels in the row.
+        axes[len(para_order) - 1].get_legend().set_in_layout(False)
 
     for ax in axes[len(para_order):]:
         ax.set_visible(False)
@@ -310,27 +315,69 @@ def make_fig1c(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
     return fig
 
 
-def make_fig2(data: dict) -> plt.Figure:
-    """Fig 2 — Behavioural DC / NP with significance brackets and odour legend."""
-    df = data["fig1"].copy()
-    df = df[df["Para"].isin(["Differential Conditioning", "Negative Patterning"])]
-    para_order = ["Differential Conditioning", "Negative Patterning"]
-    brackets = {
-        "Differential Conditioning": [
-            ("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s"),
-        ],
-        "Negative Patterning": [
-            ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.8, "*"),
-            ("ShiXIIIxVT43924", "CSxVT43924", 0.9, "*"),
-        ],
-    }
-    return _faceted_jitter(
-        df, "Para", para_order, brackets,
-        ncols=2, figsize=(10, 6),
+## Fig 2 (b-f) — one file per paradigm, matching the manuscript's per-panel
+## subfigure layout (3_behaviour.tex): DC, FND, NP, FPD, PP each saved
+## separately, plus a standalone Genotype/Odours-tested legend for panel (a).
+# Brackets/significance below match the AICc-selected, covariate-adjusted
+# Tukey HSD in STATS_REPORT.txt (stats.py::tukey_hsd_model); DC/FPD/PP data
+# come from data["fig1"]/data["fig2"] respectively.
+_FIG2_PANELS = {
+    "DC": dict(data_key="fig1", para="Differential Conditioning",
+              brackets=[("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s")]),
+    "FND": dict(data_key="fig1", para="Feature-Negative Discrimination",
+               brackets=[("ShiXIIIxCS", "ShiXIIIxVT43924", 1.7, "*"),
+                         ("ShiXIIIxVT43924", "CSxVT43924", 1.85, "**")]),
+    "NP": dict(data_key="fig1", para="Negative Patterning",
+              brackets=[("ShiXIIIxCS", "ShiXIIIxVT43924", 0.8, "*"),
+                        ("ShiXIIIxVT43924", "CSxVT43924", 0.9, "*")]),
+    "FPD": dict(data_key="fig2", para="Feature-Positive Discrimination",
+               brackets=[("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")]),
+    "PP": dict(data_key="fig2", para="Positive Patterning",
+              brackets=[("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")]),
+}
+
+
+def make_fig2_panel(data: dict, key: str) -> plt.Figure:
+    """One paradigm panel of Fig 2 (key = DC/FND/NP/FPD/PP)."""
+    spec = _FIG2_PANELS[key]
+    df = data[spec["data_key"]]
+    sub = df[df["Para"] == spec["para"]]
+    col = _odtest_col(sub)
+    fig, ax = plt.subplots(figsize=(8, 4.9))
+    jitter_boxplot(
+        ax, sub, "Genotype", "IP", GENOTYPE_ORDER,
+        hue=col if col in sub.columns else None,
+        hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
         ylim=(-0.3, 2.0),
         ylabel="Relative Performance Index (PI)",
-        show_legend=True,
     )
+    ax.set_title(_TITLE_LABELS.get(spec["para"], spec["para"]), fontsize=12)
+    for x1, x2, y, label in spec["brackets"]:
+        draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
+    return fig
+
+
+def make_fig2_legend(data: dict) -> plt.Figure:
+    """Standalone Genotype + Odours-tested legend, used under the protocol
+    diagram in Fig 2 panel (a)."""
+    df = data["fig1"]
+    col = _odtest_col(df)
+    fig, ax = plt.subplots(figsize=(5.5, 1.4))
+    ax.axis("off")
+    geno_handles = [plt.Rectangle((0, 0), 1, 1, facecolor=BOX_FILLS_3.get(g, "white"),
+                                  edgecolor="black")
+                   for g in GENOTYPE_ORDER]
+    geno_labels = [GENOTYPE_LABELS.get(g, g) for g in GENOTYPE_ORDER]
+    leg1 = ax.legend(geno_handles, geno_labels, title="Genotype",
+                     loc="center left", frameon=True, fontsize=9, title_fontsize=10)
+    ax.add_artist(leg1)
+    present = [v for v in ODTEST_MARKERS if v in df[col].unique()]
+    od_handles = [plt.Line2D([0], [0], marker=ODTEST_MARKERS[v], color=ODTEST_COLORS[v],
+                             linewidth=0, markersize=7, label=_ODTEST_LABELS.get(v, v))
+                 for v in present]
+    ax.legend(od_handles, [h.get_label() for h in od_handles], title="Odours tested",
+             loc="center right", frameon=True, fontsize=9, title_fontsize=10)
+    return fig
 
 
 # ── Fig 3: GAD / TBH constants ─────────────────────────────────────────────────
@@ -420,7 +467,7 @@ def make_fig4b(data: dict) -> plt.Figure:
                 ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
             ],
             "CS-_Bloc": [
-                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "*"),
+                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "**"),
                 ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
             ],
         }
@@ -467,7 +514,7 @@ def make_fig5(data: dict) -> plt.Figure:
     """Fig 5 — D2 receptor RNAi: NF across training cycles."""
     df = data["d2"].copy()
     if "Para" in df.columns:
-        nf = df[df["Para"] == "NegativeFeaturing"]
+        nf = df[df["Para"] == "Feature-Negative Discrimination"]
         if not nf.empty:
             df = nf
 
@@ -506,7 +553,8 @@ def make_fig5(data: dict) -> plt.Figure:
 
     handles, labels_leg = ax.get_legend_handles_labels()
     n = len(geno_order)
-    ax.legend(handles[:n], labels_leg[:n], title="Genotype",
+    labels_leg = [GENOTYPE_LABELS.get(l, l) for l in labels_leg[:n]]
+    ax.legend(handles[:n], labels_leg, title="Genotype",
               loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=9,
               title_fontsize=10)
     apply_theme(ax)
@@ -658,10 +706,10 @@ def make_supp4(data: dict) -> plt.Figure:
     # ── (b) behavioural PF / PP with APL blocked ───────────────────────────
     df_beh = data["fig2"].copy()
     beh_brackets = {
-        "Positive Featuring":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
+        "Feature-Positive Discrimination":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
         "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")],
     }
-    for key, para in [("b1", "Positive Featuring"), ("b2", "Positive Patterning")]:
+    for key, para in [("b1", "Feature-Positive Discrimination"), ("b2", "Positive Patterning")]:
         ax = axd[key]
         sub = df_beh[df_beh["Para"] == para]
         col = _odtest_col(sub)
@@ -775,11 +823,23 @@ FIGURES: dict = {
     # Version B (model-first): all five paradigms' model predictions in one figure
     "fig1c_modelfirst": lambda data: make_fig1c(
         data, protocols=("DC", "NF", "NP", "PF", "PP")),
-    "fig2":   make_fig2,
-    "fig3":   make_fig3,
-    "fig4a":  make_fig4a,
-    "fig4b":  make_fig4b,
-    "fig5":   make_fig5,
+    # Fig 2 (b-f): one file per paradigm, matching the manuscript's actual
+    # per-panel subfigure layout (sections/results/3_behaviour.tex). Panel (a)
+    # is the hand-made protocol diagram (scripts/make_fig2a_protocol.py) plus
+    # this legend.
+    "fig2_legend": make_fig2_legend,
+    "fig2_DC":     lambda data: make_fig2_panel(data, "DC"),
+    "fig2_FND":    lambda data: make_fig2_panel(data, "FND"),
+    "fig2_NP":     lambda data: make_fig2_panel(data, "NP"),
+    "fig2_FPD":    lambda data: make_fig2_panel(data, "FPD"),
+    "fig2_PP":     lambda data: make_fig2_panel(data, "PP"),
+    # Named to match the manuscript's actual filenames (sections/results/
+    # 4_gaba.tex, 5_cs_timing.tex, 6_d2.tex) rather than this repo's own
+    # historical fig3/fig4a/fig4b/fig5 naming.
+    "fig3_results":   make_fig3,
+    "fig4a_nf":       make_fig4a,
+    "fig4c_results":  make_fig4b,
+    "fig5_results":   make_fig5,
     # Supplementary figures
     "supp1":  make_supp1,
     "supp2":  make_supp2,

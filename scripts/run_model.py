@@ -18,8 +18,8 @@ matplotlib.use("Agg")
 
 def main():
     parser = argparse.ArgumentParser(description="Run Mushroom Body simulation")
-    parser.add_argument("--config", default="model_config.toml",
-                        help="Path to TOML config file (default: model_config.toml)")
+    parser.add_argument("--config", default="configs/default.toml",
+                        help="Path to TOML config file (default: configs/default.toml)")
     parser.add_argument("--save-csv", action="store_true",
                         help="Export the Python run to data/model_output/python_run.csv "
                              "(does not overwrite the stored R reference outputs)")

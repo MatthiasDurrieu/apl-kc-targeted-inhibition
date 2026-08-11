@@ -9,6 +9,25 @@ import numpy as np
 GENOTYPE_ORDER = ['ShiXIIIxCS', 'ShiXIIIxVT43924', 'CSxVT43924']
 BOX_FILLS_3 = {'ShiXIIIxCS': '#bfbfbf', 'ShiXIIIxVT43924': 'white', 'CSxVT43924': '#595959'}
 
+# Raw genotype codes -> the notation used in the manuscript text/captions
+# (e.g. "UAS-Shi\textsuperscript{ts}/CS"). Figures use plain-text approximations
+# since matplotlib mathtext superscripts hit font-lookup issues in this
+# environment; "ts"/"RNAi" read unambiguously without true superscript styling.
+GENOTYPE_LABELS = {
+    'ShiXIIIxCS':      'UAS-Shi-ts/CS',
+    'ShiXIIIxVT43924': 'UAS-Shi-ts/VT43924-Gal4',
+    'CSxVT43924':      'VT43924-Gal4/CS',
+    'VT43924xCS':      'VT43924-Gal4/CS',
+    'CSxGAD_RNAi':          'UAS-GAD-RNAi/CS',
+    'VT43924xGAD_RNAi':     'UAS-GAD-RNAi/VT43924-Gal4',
+    'VT43924xTBH_RNAi':     'UAS-TBh-RNAi/VT43924-Gal4',
+    'CSxTBH_RNAi':          'UAS-TBh-RNAi/CS',
+    '26001xCS':        '26001-RNAi/CS',
+    '26001xVT43924':   '26001-RNAi/VT43924-Gal4',
+    '50621xVT43924':   '50621-RNAi/VT43924-Gal4',
+    '50621xCS':        '50621-RNAi/CS',
+}
+
 # ── OdTest point style ─────────────────────────────────────────────────────────
 
 ODTEST_MARKERS = {
@@ -106,6 +125,10 @@ def jitter_boxplot(
                    if v in data[hue].values]
         for hv in present:
             sub = data[data[hue] == hv]
+            # seaborn's stripplot jitter draws from the numpy global RNG with
+            # no seed hook of its own; fix it here so dot positions (cosmetic,
+            # not data) are reproducible across regenerations.
+            np.random.seed(0)
             sns.stripplot(
                 ax=ax, data=sub, x=x, y=y, order=order,
                 color=hue_palette.get(hv, 'black'),
@@ -113,6 +136,10 @@ def jitter_boxplot(
                 jitter=jitter, size=point_size,
                 linewidth=0.4, alpha=0.85,
             )
+
+    if x == 'Genotype':
+        ax.set_xticklabels([GENOTYPE_LABELS.get(t.get_text(), t.get_text())
+                            for t in ax.get_xticklabels()])
 
     ax.axhline(hline, color='red', linestyle=':', linewidth=2)
     ax.set_xlabel(xlabel)

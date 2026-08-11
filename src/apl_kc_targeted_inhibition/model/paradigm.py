@@ -8,9 +8,9 @@ from enum import Enum
 
 class Protocol(str, Enum):
     DC = "DC"   # Differential Conditioning:  A+ / B−
-    NF = "NF"   # Negative Featuring:          A+ / AB−
+    NF = "NF"   # Feature-Negative Discrimination (FND): A+ / AB−
     NP = "NP"   # Negative Patterning:         A+ / B+ / AB−
-    PF = "PF"   # Positive Featuring:          AB+ / A−
+    PF = "PF"   # Feature-Positive Discrimination (FPD): AB+ / A−
     PP = "PP"   # Positive Patterning:         AB+ / A− / B−
     SS = "SS"   # Similar Stimuli:             C1+ / C2−  (controlled overlap via Pa)
     RL = "RL"   # Reversal Learning:           DC (A+/B−) × cycles, then reverse (B+/A−) × cycles

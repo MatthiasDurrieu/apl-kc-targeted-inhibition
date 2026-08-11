@@ -1,10 +1,15 @@
 #!/usr/bin/env python
-"""Generate all publication figures and save to figures/{svg,pdf,png}/.
+"""Generate every figure the manuscript actually uses and save to
+figures/{svg,pdf,png}/, under the manuscript's own filenames.
 
 Run from the repository root:
     uv run python scripts/run_all_figures.py
+
+Then copy figures/pdf/*.pdf into the manuscript repo's figures/ directory
+(filenames match exactly; no renaming needed).
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,10 +19,18 @@ import matplotlib.pyplot as plt
 matplotlib.use("Agg")  # non-interactive backend for batch rendering
 
 # make the package importable when run without `uv sync` / editable install
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
 
 DATA_DIR = Path("data")
 OUT_DIR = Path("figures")
+
+# Hand-made protocol diagrams (not data-driven) — separate scripts, but part
+# of what "every figure the manuscript uses" means.
+PROTOCOL_SCRIPTS = [
+    "scripts/make_fig2a_protocol.py",
+    "scripts/make_fig4b_protocol.py",
+]
 
 
 def main():
@@ -43,6 +56,14 @@ def main():
         except Exception as exc:
             print(f"  ✗  {name}: {exc}")
             errors.append((name, exc))
+
+    print(f"\nGenerating {len(PROTOCOL_SCRIPTS)} protocol diagrams...")
+    for script in PROTOCOL_SCRIPTS:
+        result = subprocess.run([sys.executable, script], cwd=REPO)
+        if result.returncode != 0:
+            errors.append((script, f"exit code {result.returncode}"))
+        else:
+            print(f"  ✓  {script}")
 
     print()
     if errors:

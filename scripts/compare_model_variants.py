@@ -58,7 +58,7 @@ def mean_se(df, proto, cycle_col="NbCycles"):
 # ── Run simulations ────────────────────────────────────────────────────────────
 
 def run_variant(cfg_kw: dict) -> pd.DataFrame:
-    base = SimConfig.from_toml("model_config.toml")
+    base = SimConfig.from_toml("configs/default.toml")
     for k, v in cfg_kw.items():
         setattr(base, k, v)
     base.trials = TRIALS

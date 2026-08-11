@@ -101,7 +101,7 @@ def genotype_experiment(name, hyp, df, order, covars, r_ref="", experimental=Non
     log(f"   Genotype:  F{res.df1},{res.df2} = {res.f:.2f}   p = {st.fmt_p(res.p)}   (n={res.grand_n})")
     tuk = []
     if res.p < 0.05:
-        for t in st.tukey_hsd({g: df[df.Genotype == g]["IP"].values for g in order}):
+        for t in st.tukey_hsd_model(df, "IP", best, "Genotype", order):
             log(f"   Tukey  {t.a:16s} vs {t.b:16s}  Δ={t.diff:+.3f}  p={st.fmt_p(t.p)}")
             tuk.append(t)
     # effect sizes: each control vs the experimental (UAS×Gal4) line
@@ -153,8 +153,12 @@ def interaction_experiment(name, hyp, df, covars, r_ref="", contrasts=None,
     res = st.anova_term(df, "IP", best, ("Cond", factor2))
     rep = st.anova_term(df, "IP", best, factor2)
     log(f"   selected: IP ~ {_label(best)}")
-    log(f"   main effect ({factor2}):      F{rep.df1},{rep.df2} = {rep.f:.2f}   "
-        f"p = {st.fmt_p(rep.p)}")
+    if rep.df1 == 0:
+        log(f"   main effect ({factor2}):      not estimable (aliased with a "
+            f"covariate in the selected model)")
+    else:
+        log(f"   main effect ({factor2}):      F{rep.df1},{rep.df2} = {rep.f:.2f}   "
+            f"p = {st.fmt_p(rep.p)}")
     marg = "  <-- marginal: planned contrasts below" if 0.05 <= res.p < 0.1 else ""
     log(f"   Cond×{factor2} interaction:  F{res.df1},{res.df2} = {res.f:.2f}   "
         f"p = {st.fmt_p(res.p)}   (n={res.grand_n}){marg}")
@@ -219,7 +223,7 @@ def main():
     f2 = read("apl_block_DC_NF_NP"); gt = read("rnai_gad_tbh_NP")
     f3 = read("apl_block_NF_1v5cycles"); f5 = read("apl_block_CS_selective_plot")
     f5s = read("apl_block_CS_selective_stats")
-    d2 = read("rnai_d2_NF_DC"); fpp = read("apl_block_SS_PF_PP")
+    d2 = read("rnai_d2_NF"); fpp = read("apl_block_PF_PP")
 
     EXP = "ShiXIIIxVT43924"
 
@@ -228,13 +232,13 @@ def main():
                         f2[f2.Para == "Differential Conditioning"], GENO3,
                         ["OdTest", "Device"], experimental=EXP)
     genotype_experiment("Fig 2c --- FND (APL block)", "APL silencing $\\to$ FND?",
-                        f2[f2.Para == "Negative Featuring"], GENO3,
+                        f2[f2.Para == "Feature-Negative Discrimination"], GENO3,
                         ["OdTest", "Device"], experimental=EXP)
     genotype_experiment("Fig 2d --- NP (APL block)", "APL silencing $\\to$ NP?",
                         f2[f2.Para == "Negative Patterning"], GENO3,
                         ["OdTest", "Device"], experimental=EXP)
     genotype_experiment("Fig 2e --- FPD (APL block)", "APL silencing $\\to$ FPD?",
-                        fpp[fpp.Para == "Positive Featuring"], GENO3, ["OdTest", "Device"],
+                        fpp[fpp.Para == "Feature-Positive Discrimination"], GENO3, ["OdTest", "Device"],
                         experimental=EXP)
     genotype_experiment("Fig 2f --- PP (APL block)", "APL silencing $\\to$ PP?",
                         fpp[fpp.Para == "Positive Patterning"], GENO3, ["OdTest", "Device"],
@@ -284,7 +288,7 @@ def main():
     ]
     interaction_experiment("Fig 5b --- D2-RNAi (FND)",
                            "D2 loss $\\to$ improvement across cycles?",
-                           d2[d2.Para == "NegativeFeaturing"], ["Genotype", "Machine", "Exp"],
+                           d2[d2.Para == "Feature-Negative Discrimination"], ["Genotype", "Machine", "Exp"],
                            contrasts=d2_contrasts, nuisance="Genotype",
                            test_label="Cond$\\times$cycle interaction")
     emit_latex()
