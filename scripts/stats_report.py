@@ -23,10 +23,14 @@ Figure/panel labels below follow the final manuscript numbering:
 Outputs:
     STATS_REPORT.txt            full human-readable record (AICc tables etc.)
     tables/table_s1_stats.tex   LaTeX supplementary statistics table
+    STATS_REPORT.csv            long-format machine-readable statistics table
+                                (exact p-values, df, n, effect sizes, CIs —
+                                 one row per reported test/comparison)
 
 Run:  uv run python scripts/stats_report.py     (numpy + pandas only)
 """
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -65,7 +69,12 @@ def select_model(df, base, covars, force_interaction=None):
         except Exception:
             continue
         scored.append((terms, a))
-    scored.sort(key=lambda x: x[1])
+    # Round before sorting so near-ties (indistinguishable at the reported
+    # precision, but not bit-identical due to BLAS floating-point jitter
+    # across runs/threads) always resolve the same way; the model label is
+    # a stable secondary key so the display order of tied candidates never
+    # depends on run-to-run numerical noise.
+    scored.sort(key=lambda x: (round(x[1], 6), _label(x[0])))
     return scored[0][0], scored
 
 
@@ -125,7 +134,8 @@ def genotype_experiment(name, hyp, df, order, covars, r_ref="", experimental=Non
         log(f"     {g:18s} mean={tt.mean:+.3f}  t({tt.df})={tt.t:+.2f}  p={st.fmt_p(tt.p)}"
             f"  d={dz:+.2f}{'  *' if tt.p < 0.05 else '   (chance)'}")
     OUT.append(dict(name=name, hyp=hyp, model=_label(best), test="one-way ANOVA (Genotype)",
-                    stat=f"$F_{{{res.df1},{res.df2}}}={res.f:.2f}$", p=res.p,
+                    stat=f"$F_{{{res.df1},{res.df2}}}={res.f:.2f}$", f=res.f,
+                    df1=res.df1, df2=res.df2, p=res.p,
                     n=res.grand_n, tukey=tuk, chance=chance, es=es_rows))
 
 
@@ -177,7 +187,8 @@ def interaction_experiment(name, hyp, df, covars, r_ref="", contrasts=None,
             log(f"     {c.label:32s} est={c.estimate:+.3f}  t({c.df})={c.t:+.2f}  p={st.fmt_p(c.p)}")
     OUT.append(dict(name=name, hyp=hyp, model=_label(best),
                     test=test_label or f"Cond$\\times${factor2} interaction",
-                    stat=f"$F_{{{res.df1},{res.df2}}}={res.f:.2f}$", p=res.p,
+                    stat=f"$F_{{{res.df1},{res.df2}}}={res.f:.2f}$", f=res.f,
+                    df1=res.df1, df2=res.df2, p=res.p,
                     n=res.grand_n, tukey=[], chance=[], contrasts=con_rows,
                     repetition=rep, nuisance=nui))
 
@@ -216,6 +227,80 @@ def emit_latex():
               r"\label{tab:S1}", r"\end{table}"]
     Path("tables/table_s1_stats.tex").write_text("\n".join(lines))
     log("\nWrote tables/table_s1_stats.tex")
+
+
+CSV_FIELDS = [
+    "figure", "hypothesis", "model", "row_type", "comparison", "test",
+    "statistic_name", "statistic_value", "df1", "df2", "n", "p_value",
+    "mean", "effect_size_type", "effect_size_value", "ci_low", "ci_high",
+]
+
+
+def emit_stats_csv():
+    """Long-format, machine-readable statistics table: one row per reported
+    test/comparison (main effect, Tukey pairwise comparison, one-sample test
+    against chance, planned contrast, or bootstrap effect size), with exact
+    (unrounded) p-values, degrees of freedom, sample sizes and effect sizes —
+    the level of detail requested by journal statistical-reporting checklists
+    (e.g. Nature's), and a superset of what STATS_REPORT.txt/table_s1_stats.tex
+    round for display.
+    """
+    import csv as _csv
+
+    def num(x):
+        """Full-precision plain-float repr (avoids numpy's np.float64(...) repr)."""
+        return repr(float(x))
+
+    rows = []
+
+    def add(**kw):
+        rows.append({f: kw.get(f, "") for f in CSV_FIELDS})
+
+    for r in OUT:
+        common = dict(figure=r["name"], hypothesis=r["hyp"], model=r["model"])
+        add(**common, row_type="main_effect", comparison="Genotype/interaction",
+            test=r["test"], statistic_name="F", statistic_value=num(r["f"]),
+            df1=r["df1"], df2=r["df2"], n=r["n"], p_value=num(r["p"]))
+        for t in r.get("tukey") or []:
+            add(**common, row_type="posthoc_tukey", comparison=f"{t.a} vs {t.b}",
+                test="Tukey HSD", statistic_name="diff", statistic_value=num(t.diff),
+                p_value=num(t.p))
+        for g, tt, dz in r.get("chance") or []:
+            add(**common, row_type="chance_one_sample", comparison=g,
+                test="one-sample t-test vs 0", statistic_name="t", statistic_value=num(tt.t),
+                df1=tt.df, n=tt.n, p_value=num(tt.p), mean=num(tt.mean),
+                effect_size_type="Cohen_d_1samp", effect_size_value=num(dz))
+        for g, es in r.get("es") or []:
+            add(**common, row_type="effect_size", comparison=f"{g} vs experimental",
+                test="bootstrap effect size", statistic_name="mean_diff",
+                statistic_value=num(es.diff), effect_size_type="Cohens_d",
+                effect_size_value=num(es.d), ci_low=num(es.ci_lo), ci_high=num(es.ci_hi))
+            add(**common, row_type="effect_size", comparison=f"{g} vs experimental",
+                test="bootstrap effect size", statistic_name="mean_diff",
+                statistic_value=num(es.diff), effect_size_type="Hedges_g",
+                effect_size_value=num(es.g), ci_low=num(es.ci_lo), ci_high=num(es.ci_hi))
+        rep = r.get("repetition")
+        if rep is not None and not math.isnan(rep.f):
+            add(**common, row_type="repetition_main_effect", comparison="repetition factor",
+                test="main effect (repetition factor)", statistic_name="F",
+                statistic_value=num(rep.f), df1=rep.df1, df2=rep.df2, n=rep.grand_n,
+                p_value=num(rep.p))
+        nui = r.get("nuisance")
+        if nui is not None:
+            add(**common, row_type="nuisance_check", comparison="Genotype (added to selected model)",
+                test="F-test", statistic_name="F", statistic_value=num(nui.f),
+                df1=nui.df1, df2=nui.df2, n=nui.grand_n, p_value=num(nui.p))
+        for c in r.get("contrasts") or []:
+            add(**common, row_type="planned_contrast", comparison=c.label,
+                test="planned contrast (estimated marginal means)", statistic_name="t",
+                statistic_value=num(c.t), df1=c.df, n=r["n"], p_value=num(c.p),
+                mean=num(c.estimate))
+
+    with open("STATS_REPORT.csv", "w", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=CSV_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    log("Wrote STATS_REPORT.csv")
 
 
 def main():
@@ -292,6 +377,7 @@ def main():
                            contrasts=d2_contrasts, nuisance="Genotype",
                            test_label="Cond$\\times$cycle interaction")
     emit_latex()
+    emit_stats_csv()
 
 
 if __name__ == "__main__":

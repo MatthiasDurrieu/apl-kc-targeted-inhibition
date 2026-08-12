@@ -24,9 +24,9 @@ shock-paired stimulus (learning), 0 = chance.
 | `apl_block_DC_NF_NP.csv`          | APL silencing (Shibire) | Differential Conditioning, Feature-Negative Discrimination, Negative Patterning | Fig 2 |
 | `apl_block_PF_PP.csv`             | APL silencing | Feature-Positive Discrimination, Positive Patterning | Fig 2 |
 | `rnai_gad_tbh_NP.csv`             | GABA (Gad) & octopamine (Tbh) RNAi in APL | Negative Patterning | Fig 3 |
-| `apl_block_NF_1v5cycles.csv`      | APL silencing, 1 vs 5 training cycles | Feature-Negative Discrimination | Fig 4a |
-| `apl_block_CS_selective_plot.csv` | APL silencing during CS+ only / CS− only (per-group means) | CS-selective block | Fig 4c |
-| `apl_block_CS_selective_stats.csv`| Same experiment, trial-level with paired/unpaired scores | CS-selective block | Fig 4c stats |
+| `apl_block_NF_1v5cycles.csv`      | APL silencing, 1 vs 5 training cycles | Feature-Negative Discrimination | Fig 5a |
+| `apl_block_CS_selective_plot.csv` | APL silencing during CS+ only / CS− only (per-group means) | CS-selective block | Fig 4b |
+| `apl_block_CS_selective_stats.csv`| Same experiment, trial-level with paired/unpaired scores | CS-selective block | Fig 4b stats |
 | `rnai_d2_NF.csv`                  | Dopamine D2 receptor RNAi (BDSC 26001, 50621) | Feature-Negative Discrimination | Fig 5 |
 
 ### Column dictionary (behaviour)
@@ -81,9 +81,29 @@ overwrite the `model_fig1c_*` and `model_supp1_*` files (see the scripts below).
 
 ## `odors/` — receptor response profiles
 
-Real *Drosophila* olfactory receptor responses from the DoOR database, one CSV
-per odour compound, plus `ORList.csv` (receptor list). Used by the model's odour
-simulator to build biologically realistic input vectors.
+Real *Drosophila* olfactory receptor responses from the DoOR database
+(Münch & Galizia 2016, DoOR 2.0), one CSV per odour compound, plus `ORList.csv`
+(receptor list). Used by `model/door.py` (and the interactive app's Odour
+dropdowns) to build biologically realistic input vectors — see Materials &
+Methods for how these are rank-binarised for the model.
+
+Each file has columns `"","ORs","Odor","Response"`: `ORs` is the receptor/OSN
+name, `Odor` is the odour's InChIKey, `Response` is DoOR's consensus response
+value for that receptor. Only receptors with a non-`NA` consensus value are
+included; the leading index column is that receptor's 1-based position in the
+DoOR consensus matrix's column order, matching the source data's own row-name
+convention. All 22 files were fetched from the current `ropensci/DoOR.data`
+GitHub repo (`data/door_response_matrix.csv`, the normalised consensus
+matrix).
+
+**DoOR is a living database**: new electrophysiology studies periodically
+shift its consensus values, so these files are a snapshot as of when they
+were fetched, not a fixed, versioned release. Re-fetching in the future will
+likely give slightly different numbers for the same compounds. This doesn't
+affect the model's use of this data — binarisation is rank-based within each
+odour's own profile (Materials & Methods), so it's insensitive to this kind of
+database-wide, roughly-monotonic drift — but keep it in mind if you ever need
+to reproduce a specific past result byte-for-byte from a fresh DoOR fetch.
 
 ## `legacy/` — original workbooks
 

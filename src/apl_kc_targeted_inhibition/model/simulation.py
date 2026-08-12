@@ -8,22 +8,37 @@ import numpy as np
 
 from .config import SimConfig
 from .mushroom_body import MushroomBody, MBState
-from .odor import OdorGenerator
+from .odor import OdorGenerator, OdorPattern
 from .paradigm import Protocol, TrialResult
 
 
-def run_one_fly(trial_idx: int, config: SimConfig, seed: int) -> list[TrialResult]:
+def run_one_fly(
+    trial_idx: int,
+    config: SimConfig,
+    seed: int,
+    fixed_odors: tuple[OdorPattern, OdorPattern, OdorPattern] | None = None,
+) -> list[TrialResult]:
     """Simulate a full training+test session for a single fly.
 
-    Each fly gets independent random odors and a fresh PN→KC connectivity matrix.
-    All six protocols are simulated in parallel (separate state per protocol).
+    Each fly gets independent random odors and a fresh PN→KC connectivity matrix,
+    unless `fixed_odors` = (od_a, od_b, od_ab) is given, in which case every fly
+    shares that fixed odour identity and only the PN→KC wiring is randomised
+    (used to test the model against real, e.g. DoOR-derived, odour
+    representations -- see model.door). Protocol SS (a *different*,
+    independently-generated "similar pair") has no defined analogue for an
+    arbitrary named odour pair and is skipped when fixed_odors is given.
+    All other protocols are simulated in parallel (separate state per protocol).
     """
     rng = np.random.default_rng(seed)
     mb  = MushroomBody(config, rng)
-    gen = OdorGenerator(config, rng)
 
-    od_a, od_b, od_ab = gen.generate_compound()
-    od_c1, od_c2       = gen.generate_similar_pair()
+    if fixed_odors is not None:
+        od_a, od_b, od_ab = fixed_odors
+        od_c1, od_c2 = None, None
+    else:
+        gen = OdorGenerator(config, rng)
+        od_a, od_b, od_ab = gen.generate_compound()
+        od_c1, od_c2       = gen.generate_similar_pair()
 
     # Fresh independent state per protocol
     states: dict[Protocol, MBState] = {
@@ -104,16 +119,17 @@ def run_one_fly(trial_idx: int, config: SimConfig, seed: int) -> list[TrialResul
         ip_pp = ((ch_a - ch_ab) + (ch_b - ch_ab)) / 2
         results.append(TrialResult(trial_idx, c, Protocol.PP, ip_pp, (ch_a + ch_b) / 2))
 
-        # ── SS (C1+ / C2−) ────────────────────────────────────────────────────
-        s = states[Protocol.SS]
-        r_c1 = mb.process(od_c1.pn_vector, s,    config.papl_cs_plus,  us=True)
-        r_c2 = mb.process(od_c2.pn_vector, _from(r_c1), config.papl_cs_minus, us=False)
-        states[Protocol.SS] = MBState(r_c2.mbon_app, r_c2.mbon_av, r_c2.kc_coef, r_c2.apl_coef, r_c1.papl_out)
+        # ── SS (C1+ / C2−) ──── skipped for a fixed odour pair (see docstring)
+        if od_c1 is not None:
+            s = states[Protocol.SS]
+            r_c1 = mb.process(od_c1.pn_vector, s,    config.papl_cs_plus,  us=True)
+            r_c2 = mb.process(od_c2.pn_vector, _from(r_c1), config.papl_cs_minus, us=False)
+            states[Protocol.SS] = MBState(r_c2.mbon_app, r_c2.mbon_av, r_c2.kc_coef, r_c2.apl_coef, r_c1.papl_out)
 
-        s2 = states[Protocol.SS]
-        ch_c1 = mb.test(od_c1.pn_vector, s2)
-        ch_c2 = mb.test(od_c2.pn_vector, s2)
-        results.append(TrialResult(trial_idx, c, Protocol.SS, ch_c2 - ch_c1, ch_c2))
+            s2 = states[Protocol.SS]
+            ch_c1 = mb.test(od_c1.pn_vector, s2)
+            ch_c2 = mb.test(od_c2.pn_vector, s2)
+            results.append(TrialResult(trial_idx, c, Protocol.SS, ch_c2 - ch_c1, ch_c2))
 
         # ── RL (B+ / A−) — reversal cycles after DC pre-training ─────────────
         s = states[Protocol.RL]
@@ -129,12 +145,15 @@ def run_one_fly(trial_idx: int, config: SimConfig, seed: int) -> list[TrialResul
     return results
 
 
-def run_simulation(config: SimConfig) -> "list[TrialResult]":
+def run_simulation(
+    config: SimConfig,
+    fixed_odors: tuple[OdorPattern, OdorPattern, OdorPattern] | None = None,
+) -> "list[TrialResult]":
     """Run all trials in parallel and return the flat list of TrialResult records."""
     from joblib import Parallel, delayed
 
     all_batches: list[list[TrialResult]] = Parallel(n_jobs=config.n_jobs)(
-        delayed(run_one_fly)(t, config, seed=t)
+        delayed(run_one_fly)(t, config, seed=t, fixed_odors=fixed_odors)
         for t in range(config.trials)
     )
     return [r for batch in all_batches for r in batch]

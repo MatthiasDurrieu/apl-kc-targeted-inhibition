@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Run the Mushroom Body simulation and optionally export results to Excel.
+"""Run the Mushroom Body simulation and optionally export results to CSV.
 
 Usage (from repo root):
     uv run python scripts/run_model.py
-    uv run python scripts/run_model.py --save-xlsx
+    uv run python scripts/run_model.py --save-csv
     uv run python scripts/run_model.py --config path/to/config.toml
 """
 

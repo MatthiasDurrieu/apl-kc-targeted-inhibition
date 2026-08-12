@@ -105,21 +105,18 @@ All parameters are in `configs/default.toml`. Key ones:
 
 ## Reproducing paper figures
 
-The simulation outputs (`DataSim`) are precomputed and stored as Excel files
-in `data/`:
-
-| File | Contents |
-|------|---------|
-| `Data_inhib_KC.xlsx` | Main model run (DC, NF, NP across 5 cycles) |
-| `Data_blocked_APL.xlsx` | Blocked APL condition |
-| `Data_CS_Blocl.xlsx` | CS− blocking experiment |
-| `Data_CSplus_Blocl.xlsx` | CS+ blocking experiment |
-
-To re-run and overwrite these files:
+The simulation outputs (`DataSim`) are precomputed and stored as CSV files in
+`data/model_output/` (see `data/README.md`); the original `.xlsx` workbooks
+are kept, untouched, in `data/legacy/` for provenance only — no script reads
+from there. These are the R-model reference outputs; the Python port
+reproduces them and can be re-run without overwriting them:
 
 ```bash
-uv run python scripts/run_model.py --save-xlsx
+uv run python scripts/run_model.py --save-csv
 ```
+
+This writes `data/model_output/python_run.csv` alongside the stored R
+reference outputs.
 
 ---
 

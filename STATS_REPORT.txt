@@ -187,8 +187,8 @@ Fig 5a --- FND 1 cycle   [hypothesis: APL silencing $\to$ one-cycle FND?]
    AICc model selection:
        << Genotype + Device                  AICc=   -67.5  dAICc=  0.0
        << Genotype + OdTest + Device         AICc=   -67.5  dAICc=  0.0
-          Genotype + OdTest                  AICc=   -64.9  dAICc=  2.6
           Genotype                           AICc=   -64.9  dAICc=  2.6
+          Genotype + OdTest                  AICc=   -64.9  dAICc=  2.6
    selected: IP ~ Genotype + Device
    Genotype:  F2,32 = 0.04   p = 0.959   (n=36)
    effect size (control vs ShiXIIIxVT43924):
@@ -236,3 +236,4 @@ Fig 5b --- D2-RNAi (FND)   [hypothesis: D2 loss $\to$ improvement across cycles?
      5 cycles: control vs D2-KD       est=+0.210  t(139)=+2.58  p=0.011
 
 Wrote tables/table_s1_stats.tex
+Wrote STATS_REPORT.csv
