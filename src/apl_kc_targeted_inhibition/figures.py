@@ -36,6 +36,8 @@ from apl_kc_targeted_inhibition.plot_utils import (
     GENOTYPE_LABELS,
     GENOTYPE_ORDER,
     ODTEST_COLORS,
+    PRINT,
+    apply_print_theme,
     ODTEST_MARKERS,
     apply_theme,
     draw_bracket,
@@ -101,7 +103,8 @@ def _apply_paper_labels(fig: plt.Figure) -> None:
         if any(t in _XTICK_LABELS for t in texts):
             ax.set_xticklabels([_XTICK_LABELS.get(t, t) for t in texts])
         if ax.get_title() in _TITLE_LABELS:
-            ax.set_title(_TITLE_LABELS[ax.get_title()], fontsize=11, pad=6)
+            ax.set_title(_TITLE_LABELS[ax.get_title()],
+                         fontsize=ax.title.get_fontsize(), pad=6)
 
 
 def save_figure(fig: plt.Figure, name: str,
@@ -130,28 +133,35 @@ _ODTEST_LABELS = {
 
 
 def _odtest_legend(ax, df: pd.DataFrame, hue_col: str,
-                   loc: str = "upper right", fontsize: int = 9,
+                   loc: str = "upper right", fontsize: float = None,
                    bbox_to_anchor=None):
     """Attach an OdTest marker/colour legend to ax.
 
     Pass bbox_to_anchor (e.g. (1.01, 0.5)) to place the legend outside the axes.
     """
+    fontsize = PRINT["legend"] if fontsize is None else fontsize
     present = set(df[hue_col].unique()) if hue_col in df.columns else set()
     elements = [
         Line2D([0], [0], marker=ODTEST_MARKERS[od], color=ODTEST_COLORS[od],
-               linewidth=0, markersize=7, label=_ODTEST_LABELS.get(od, od))
+               markeredgecolor="black", markeredgewidth=0.4,
+               linewidth=0, markersize=PRINT["marker"] + 1,
+               label=_ODTEST_LABELS.get(od, od))
         for od in ["OvB", "OvOB", "BvOB", "OvsO'"]
         if od in present
     ]
     if elements:
-        ax.legend(handles=elements, title="Odors tested", loc=loc,
+        # A single odour pair needs no title (keeps the legend clear of brackets).
+        title = "Odours tested" if len(elements) > 1 else None
+        ax.legend(handles=elements, title=title, loc=loc,
                   bbox_to_anchor=bbox_to_anchor,
-                  fontsize=fontsize, title_fontsize=fontsize, framealpha=0.9)
+                  fontsize=fontsize, title_fontsize=fontsize, framealpha=0.9,
+                  handletextpad=0.3, borderpad=0.4, labelspacing=0.3)
 
 
 def _faceted_jitter(df, para_col, para_order, brackets_by_para,
                     ncols, figsize, ylim, ylabel,
-                    odtest_col=None, show_legend=False):
+                    odtest_col=None, show_legend=False, titles=None,
+                    legend_loc="upper right"):
     """
     Multi-panel boxplot+jitter figure.
 
@@ -174,14 +184,15 @@ def _faceted_jitter(df, para_col, para_order, brackets_by_para,
             hue=hcol,
             hue_palette=ODTEST_COLORS,
             hue_markers=ODTEST_MARKERS,
-            ylim=ylim, ylabel=yl,
+            ylim=ylim, ylabel=yl, xlabel="",
         )
-        ax.set_title(para, fontsize=12, pad=6)
+        ax.set_title(titles.get(para, para) if titles else para,
+                     fontsize=PRINT["title"], pad=4)
         for x1, x2, y, label in brackets_by_para.get(para, []):
             draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
 
     if show_legend and last_hcol is not None:
-        _odtest_legend(axes[len(para_order) - 1], df, last_hcol)
+        _odtest_legend(axes[len(para_order) - 1], df, last_hcol, loc=legend_loc)
         # Exclude the inset legend from tight_layout's bbox: it fits inside
         # the shared ylim's empty headroom already, but tight_layout was
         # shrinking just this one panel to give it extra margin, misaligning
@@ -191,7 +202,7 @@ def _faceted_jitter(df, para_col, para_order, brackets_by_para,
     for ax in axes[len(para_order):]:
         ax.set_visible(False)
 
-    fig.tight_layout(w_pad=0.3)
+    fig.tight_layout(w_pad=0.6)
     return fig
 
 
@@ -343,15 +354,25 @@ def make_fig2_panel(data: dict, key: str) -> plt.Figure:
     df = data[spec["data_key"]]
     sub = df[df["Para"] == spec["para"]]
     col = _odtest_col(sub)
-    fig, ax = plt.subplots(figsize=(8, 4.9))
+    # Drawn at printed size: 0.7 x 0.49 \linewidth (16 cm) in the manuscript.
+    fig, ax = plt.subplots(figsize=(2.3, 1.6))
     jitter_boxplot(
         ax, sub, "Genotype", "IP", GENOTYPE_ORDER,
         hue=col if col in sub.columns else None,
         hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
-        ylim=(-0.3, 2.0),
-        ylabel="Relative Performance Index (PI)",
+        ylim=(-0.3, 2.0), jitter=0.16,
+        ylabel="Relative PI", xlabel="",
     )
-    ax.set_title(_TITLE_LABELS.get(spec["para"], spec["para"]), fontsize=12)
+    # Two-line titles on every panel so all five panels share one height.
+    title = spec["para"].replace(" ", "\n", 1) if " " in spec["para"] else spec["para"]
+    ax.set_title(title, fontsize=PRINT["title"], pad=3, linespacing=1.0)
+    # Two-line genotype ticks keep the panel close to its original aspect.
+    ax.set_xticks(range(len(GENOTYPE_ORDER)))
+    ax.set_xticklabels([GENOTYPE_LABELS.get(g, g).replace("/", "/\n", 1)
+                        for g in GENOTYPE_ORDER],
+                       fontsize=PRINT["geno"], fontstyle="italic",
+                       rotation=30, ha="right", rotation_mode="anchor",
+                       linespacing=1.0)
     for x1, x2, y, label in spec["brackets"]:
         draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
     return fig
@@ -362,21 +383,29 @@ def make_fig2_legend(data: dict) -> plt.Figure:
     diagram in Fig 2 panel (a)."""
     df = data["fig1"]
     col = _odtest_col(df)
-    fig, ax = plt.subplots(figsize=(5.5, 1.4))
+    # Printed at 0.49 \linewidth (16 cm) wide.
+    fig, ax = plt.subplots(figsize=(3.5, 0.9))
     ax.axis("off")
     geno_handles = [plt.Rectangle((0, 0), 1, 1, facecolor=BOX_FILLS_3.get(g, "white"),
                                   edgecolor="black")
                    for g in GENOTYPE_ORDER]
     geno_labels = [GENOTYPE_LABELS.get(g, g) for g in GENOTYPE_ORDER]
     leg1 = ax.legend(geno_handles, geno_labels, title="Genotype",
-                     loc="center left", frameon=True, fontsize=9, title_fontsize=10)
+                     loc="center left", frameon=False, title_fontsize=PRINT["label"],
+                     prop=dict(size=PRINT["legend"], style="italic"),
+                     handlelength=1.4, handletextpad=0.4, labelspacing=0.3,
+                     borderaxespad=0.0)
     ax.add_artist(leg1)
     present = [v for v in ODTEST_MARKERS if v in df[col].unique()]
     od_handles = [plt.Line2D([0], [0], marker=ODTEST_MARKERS[v], color=ODTEST_COLORS[v],
-                             linewidth=0, markersize=7, label=_ODTEST_LABELS.get(v, v))
+                             markeredgecolor="black", markeredgewidth=0.4,
+                             linewidth=0, markersize=PRINT["marker"] + 1.5,
+                             label=_ODTEST_LABELS.get(v, v))
                  for v in present]
     ax.legend(od_handles, [h.get_label() for h in od_handles], title="Odours tested",
-             loc="center right", frameon=True, fontsize=9, title_fontsize=10)
+             loc="center right", frameon=False, fontsize=PRINT["legend"],
+             title_fontsize=PRINT["label"], handletextpad=0.2, labelspacing=0.3,
+             borderaxespad=0.0)
     return fig
 
 
@@ -401,12 +430,13 @@ def make_fig3(data: dict) -> plt.Figure:
     odtest_col = _odtest_col(df)
     order = [g for g in _GADTBH_ORDER if g in df["Genotype"].unique()]
 
-    fig, ax = plt.subplots(figsize=(11, 7.5))
+    # Printed at full \linewidth (16 cm).
+    fig, ax = plt.subplots(figsize=(6.3, 4.1))
     jitter_boxplot(
         ax, df, "Genotype", "IP", order,
         hue=odtest_col,
-        hue_palette={"OvOB": "black", "BvOB": "red"},
-        hue_markers={"OvOB": "o", "BvOB": "^"},
+        hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
+        xlabel="", jitter=0.18,
         box_palette={k: _GADTBH_FILLS.get(k, "#c0c0c0") for k in order},
         ylim=(-0.7, 1.7),
         ylabel="Relative Performance Index (PI)",
@@ -426,6 +456,7 @@ def make_fig3(data: dict) -> plt.Figure:
     # Legend outside the axes (right) so it never overlaps the brackets.
     _odtest_legend(ax, df, odtest_col, loc="center left",
                    bbox_to_anchor=(1.01, 0.5))
+    apply_print_theme(ax, rotation=25)
     fig.tight_layout()
     return fig
 
@@ -448,10 +479,13 @@ def make_fig4a(data: dict) -> plt.Figure:
         ]
     return _faceted_jitter(
         df, cyc_col, cycle_order, brackets,
-        ncols=len(cycle_order), figsize=(5 * len(cycle_order), 6),
-        ylim=(-0.3, 2.0),
-        ylabel="Relative Performance Index (PI)",
-        show_legend=True,
+        # printed at 0.63 \linewidth (16 cm)
+        ncols=len(cycle_order), figsize=(4.0, 2.45),
+        ylim=(-0.3, 2.1),
+        ylabel="Relative PI",
+        # One odour pair only (O vs. OB, same colour/marker as Fig 2's key):
+        # an inset legend collided with the brackets, so it is left out.
+        show_legend=False,
     )
 
 
@@ -474,11 +508,14 @@ def make_fig4b(data: dict) -> plt.Figure:
         return _faceted_jitter(
             df, "Para", para_order, brackets,
             ncols=len(para_order),
-            figsize=(5 * len(para_order), 6),
+            # printed at full \linewidth (16 cm)
+            figsize=(6.3, 3.6),
             ylim=(-0.3, 1.6),
             ylabel="Relative Performance Index (PI)",
             odtest_col=odtest_col,
             show_legend=True,
+            titles={"CS+_Bloc": "APL silenced during CS+",
+                    "CS-_Bloc": "APL silenced during CS\u2212"},
         )
 
     fig, ax = plt.subplots(figsize=(6, 6))
@@ -525,11 +562,12 @@ def make_fig5(data: dict) -> plt.Figure:
     geno_order = [g for g in _D2_GENOTYPE_ORDER if g in df["Genotype"].unique()]
     palette = {k: _D2_FILLS.get(k, "#c0c0c0") for k in geno_order}
 
-    fig, ax = plt.subplots(figsize=(max(8, 3 * len(cycle_order)), 6))
+    # printed at 0.63 \linewidth (16 cm)
+    fig, ax = plt.subplots(figsize=(4.0, 2.95))
     sns.boxplot(
         ax=ax, data=df, x=cyc_col, y="IP", hue="Genotype",
         order=cycle_order, hue_order=geno_order,
-        palette=palette, width=0.6, fliersize=0, linewidth=1.2,
+        palette=palette, width=0.6, fliersize=0, linewidth=PRINT["box_lw"],
         dodge=True,
     )
 
@@ -544,9 +582,9 @@ def make_fig5(data: dict) -> plt.Figure:
             if len(_yv) == 0:
                 continue
             _xv = _j + _offsets[_i] + _rng.uniform(-0.02, 0.02, len(_yv))
-            ax.scatter(_xv, _yv, s=12, color="black", alpha=0.65, zorder=3, linewidths=0)
+            ax.scatter(_xv, _yv, s=6, color="black", alpha=0.65, zorder=3, linewidths=0)
 
-    ax.axhline(0, color="red", linestyle=":", linewidth=2)
+    ax.axhline(0, color="red", linestyle=":", linewidth=1.2, zorder=0.5)
     ax.set_ylim(-0.7, 2.2)
     ax.set_ylabel("Relative Performance Index (PI)")
     ax.set_xlabel("Number of cycles")
@@ -555,9 +593,13 @@ def make_fig5(data: dict) -> plt.Figure:
     n = len(geno_order)
     labels_leg = [GENOTYPE_LABELS.get(l, l) for l in labels_leg[:n]]
     ax.legend(handles[:n], labels_leg, title="Genotype",
-              loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=9,
-              title_fontsize=10)
-    apply_theme(ax)
+              loc="center left", bbox_to_anchor=(1.01, 0.5),
+              prop=dict(size=PRINT["legend"], style="italic"),
+              title_fontsize=PRINT["label"], frameon=False,
+              handlelength=1.2, handletextpad=0.4, labelspacing=0.3)
+    apply_print_theme(ax, geno_ticks=False, rotation=0)
+    for tick in ax.get_xticklabels():
+        tick.set_ha("center")
 
     # Cross-cycle significance brackets at y=1.9
     if len(cycle_order) == 2:
@@ -572,10 +614,10 @@ def make_fig5(data: dict) -> plt.Figure:
             x0, x1 = 0 + off, 1 + off
             ax.plot([x0, x0, x1, x1],
                     [y_annot - tip, y_annot, y_annot, y_annot - tip],
-                    lw=1.2, color="black", clip_on=False)
+                    lw=PRINT["line_lw"], color="black", clip_on=False)
             if lab:
-                ax.text((x0 + x1) / 2, y_annot + 0.02, lab,
-                        ha="center", va="bottom", fontsize=14)
+                ax.text((x0 + x1) / 2, y_annot - 0.02, lab,
+                        ha="center", va="bottom", fontsize=PRINT["star"])
 
     fig.tight_layout()
     return fig
@@ -645,8 +687,8 @@ def make_supp3(data: dict, protocols=("DC", "RL")) -> plt.Figure:
     modulation is present (RL improves across cycles); without it, RL stays flat."""
     protocols = list(protocols)
     panels = [
-        (data["fig1c_kc"].copy(),   "(a) With targeted KC modulation"),
-        (data["fig1c_trad"].copy(), "(b) Without targeted KC modulation"),
+        (data["fig1c_kc"].copy(),   "With targeted KC modulation"),
+        (data["fig1c_trad"].copy(), "Without targeted KC modulation"),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)
