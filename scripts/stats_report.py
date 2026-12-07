@@ -363,6 +363,10 @@ def main():
     genotype_experiment("Fig 5a --- FND 1 cycle", "APL silencing $\\to$ one-cycle FND?",
                         f3[f3.NbCycle == "1 cycle"], GENO3, ["OdTest", "Device"],
                         experimental=EXP)
+    # 5-cycle groups are the same flies as Fig 2c; listed here so the 5a brackets have an entry
+    genotype_experiment("Fig 5a --- FND 5 cycles", "APL silencing $\\to$ five-cycle FND?",
+                        f3[f3.NbCycle == "5 cycles"], GENO3, ["OdTest", "Device"],
+                        experimental=EXP)
     interaction_experiment("Fig 5a --- FND 1 vs 5 cycles",
                            "APL silencing $\\to$ improvement across cycles?",
                            f3, ["Genotype", "Device", "Exp"],

@@ -41,7 +41,9 @@ from apl_kc_targeted_inhibition.plot_utils import (
     ODTEST_MARKERS,
     apply_theme,
     draw_bracket,
+    genotype_table,
     jitter_boxplot,
+    swarm_boxplot,
 )
 
 # ── Data loading ───────────────────────────────────────────────────────────────
@@ -334,7 +336,7 @@ def make_fig1c(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
 # come from data["fig1"]/data["fig2"] respectively.
 _FIG2_PANELS = {
     "DC": dict(data_key="fig1", para="Differential Conditioning",
-              brackets=[("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s")]),
+              brackets=[("ShiXIIIxCS", "CSxVT43924", 1.6, "n.s.")]),
     "FND": dict(data_key="fig1", para="Feature-Negative Discrimination",
                brackets=[("ShiXIIIxCS", "ShiXIIIxVT43924", 1.7, "*"),
                          ("ShiXIIIxVT43924", "CSxVT43924", 1.85, "**")]),
@@ -344,37 +346,131 @@ _FIG2_PANELS = {
     "FPD": dict(data_key="fig2", para="Feature-Positive Discrimination",
                brackets=[("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")]),
     "PP": dict(data_key="fig2", para="Positive Patterning",
-              brackets=[("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")]),
+              brackets=[("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s.")]),
 }
 
 
-def make_fig2_panel(data: dict, key: str) -> plt.Figure:
-    """One paradigm panel of Fig 2 (key = DC/FND/NP/FPD/PP)."""
+# Fig 2 style (Dec 2026, variant "V1 + grey"): white boxes with thin dark
+# outlines, light grey fill on the APL-silenced line only, Okabe-Ito
+# points coloured and shaped by odour pair, genotypes as a +/- transgene table.
+_SHI = r"UAS-Shi$^{ts}$"
+_FIG2_TABLE = [
+    (_SHI, {"ShiXIIIxCS": 1, "ShiXIIIxVT43924": 1, "CSxVT43924": 0}),
+    ("VT43924-Gal4", {"ShiXIIIxCS": 0, "ShiXIIIxVT43924": 1, "CSxVT43924": 1}),
+]
+_FIG2_FILL = {"ShiXIIIxVT43924": "#DADADA"}     # others white
+# Glyph size grows with the printed box width, as its square root: ms 3.5 on
+# the Fig 2 panels (box ~20.9 pt); full proportionality made wide boxes'
+# glyphs far too big (Matthias, 2026-12-07).
+SWARM_MS_SCALE = (3.5, 20.9, 0.5)
+_FIG2_SWARM = dict(box_w=0.62, half=0.23, ms_scale=SWARM_MS_SCALE, mec="white", mew=0.3, alpha=0.8,
+                   overlap=0.4)
+_FIG2_SIZE = (6.3, 5.9)                          # printed at \linewidth = 16 cm
+
+
+def _ax_in(fig, l, b, w, h):
+    """Axes placed in inches from the bottom-left corner of the figure."""
+    W, H = fig.get_size_inches()
+    return fig.add_axes([l / W, b / H, w / W, h / H])
+
+
+def _fig_letter(fig, x_in, y_in, s):
+    W, H = fig.get_size_inches()
+    fig.text(x_in / W, y_in / H, s, fontsize=10, fontweight="bold",
+             ha="left", va="top")
+
+
+def _draw_fig2_paradigm(ax, data, key, ylabel=True, names=True):
+    """Body of one Fig 2 paradigm panel on an already-placed axes."""
     spec = _FIG2_PANELS[key]
     df = data[spec["data_key"]]
     sub = df[df["Para"] == spec["para"]]
     col = _odtest_col(sub)
-    # Drawn at printed size: 0.7 x 0.49 \linewidth (16 cm) in the manuscript.
-    fig, ax = plt.subplots(figsize=(2.3, 1.6))
-    jitter_boxplot(
-        ax, sub, "Genotype", "IP", GENOTYPE_ORDER,
-        hue=col if col in sub.columns else None,
-        hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
-        ylim=(-0.3, 2.0), jitter=0.16,
-        ylabel="Relative PI", xlabel="",
-    )
-    # Two-line titles on every panel so all five panels share one height.
-    title = spec["para"].replace(" ", "\n", 1) if " " in spec["para"] else spec["para"]
-    ax.set_title(title, fontsize=PRINT["title"], pad=3, linespacing=1.0)
-    # Two-line genotype ticks keep the panel close to its original aspect.
-    ax.set_xticks(range(len(GENOTYPE_ORDER)))
-    ax.set_xticklabels([GENOTYPE_LABELS.get(g, g).replace("/", "/\n", 1)
-                        for g in GENOTYPE_ORDER],
-                       fontsize=PRINT["geno"], fontstyle="italic",
-                       rotation=30, ha="right", rotation_mode="anchor",
-                       linespacing=1.0)
+    swarm_boxplot(ax, sub, GENOTYPE_ORDER, "IP", col, (-0.45, 2.0),
+                  box_fill=lambda g: _FIG2_FILL.get(g, "white"),
+                  pt_color=lambda g, od: ODTEST_COLORS[od], **_FIG2_SWARM)
+    ax.set_title(key, fontsize=PRINT["title"], pad=4)
+    if ylabel:
+        ax.set_ylabel("Relative PI", fontsize=PRINT["label"], labelpad=2)
+    genotype_table(ax, GENOTYPE_ORDER, _FIG2_TABLE, names=names)
     for x1, x2, y, label in spec["brackets"]:
         draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
+
+
+def _draw_fig2_protocol(ax, fs=7, lw=1.5, alw=0.9, title_fs=PRINT["label"]):
+    """Temperature protocol (same trace/annotations as
+    scripts/make_fig2a_protocol.py), drawn at printed size for the composite."""
+    T_LOW, T_HIGH, T_ON, T_OFF, T_TEST, PRE, POST = 25, 33, 0, 50, 65, 12, 15
+    BLACK, RED = "#1a1a1a", "#d1322e"
+    ax.plot([-PRE, T_ON], [T_LOW, T_LOW], color=BLACK, lw=lw)
+    ax.plot([T_ON, T_ON], [T_LOW, T_HIGH], color=BLACK, lw=lw)
+    ax.plot([T_ON, T_OFF], [T_HIGH, T_HIGH], color=RED, lw=lw * 1.36,
+            solid_capstyle="butt")
+    ax.plot([T_OFF, T_OFF], [T_HIGH, T_LOW], color=BLACK, lw=lw)
+    ax.plot([T_OFF, T_TEST + POST], [T_LOW, T_LOW], color=BLACK, lw=lw)
+    y_tr = 35.6
+    ap = dict(arrowstyle="-|>", color=BLACK, lw=alw, mutation_scale=4 + 3 * alw)
+    ax.annotate("", xy=(15, T_HIGH + 0.25), xytext=(15, y_tr - 0.15), arrowprops=ap)
+    ax.annotate("", xy=(46, y_tr), xytext=(15, y_tr), arrowprops=ap)
+    ax.text(15, y_tr + 0.35, "Training", ha="center", va="bottom", fontsize=fs)
+    ax.annotate("", xy=(T_TEST, T_LOW + 0.3), xytext=(T_TEST, 30.0), arrowprops=ap)
+    ax.text(T_TEST, 30.4, "Test", ha="center", va="bottom", fontsize=fs)
+    ax.set_xlim(-PRE, T_TEST + POST); ax.set_ylim(22.5, 37.5)
+    ax.set_xticks([0, 15, 50, 65]); ax.set_yticks([T_LOW, T_HIGH])
+    ax.set_xlabel("Time (min)", fontsize=fs, labelpad=1)
+    ax.set_ylabel("T (°C)", fontsize=fs, labelpad=1)
+    ax.set_title("5 cycles massed training protocol", fontsize=title_fs, pad=3)
+    for s_ in ("top", "right"):
+        ax.spines[s_].set_visible(False)
+    ax.tick_params(labelsize=fs * 0.9, length=2, pad=1)
+
+
+def _odour_legend(fig, present, loc, anchor, ncol=3, color=None, ms=3.5,
+                  mec="white", mew=0.3):
+    """Compact 'Odours tested' legend; color=None -> Okabe-Ito per pair."""
+    hs = [Line2D([0], [0], ls="none", marker=ODTEST_MARKERS[od],
+                 ms=ms * 1.5 * (0.85 if od == "OvB" else 1.0),
+                 mfc=ODTEST_COLORS[od] if color is None else color,
+                 mec=mec, mew=mew, label=_ODTEST_LABELS[od])
+          for od in ("OvB", "OvOB", "BvOB") if od in present]
+    return fig.legend(handles=hs, loc=loc, bbox_to_anchor=anchor, ncol=ncol,
+                      frameon=False, fontsize=PRINT["legend"], title="Odours tested",
+                      title_fontsize=PRINT["legend"], handletextpad=0.2,
+                      columnspacing=1.0, borderaxespad=0)
+
+
+def make_fig2(data: dict) -> plt.Figure:
+    """Fig 2 composite: (a) protocol + odour legend, (b-f) DC/FND/NP/FPD/PP
+    on a 3 x 2 grid of equal slots."""
+    fig = plt.figure(figsize=_FIG2_SIZE)
+    W, H = _FIG2_SIZE
+    L, R, gap = 0.82, 0.08, 0.45
+    w = (W - L - R - 2 * gap) / 3
+    h, top = 2.05, 0.32
+    rows_b = [H - top - h, H - top - h - 0.55 - 0.45 - h]
+    axp = _ax_in(fig, 0.42, H - top - 0.78, L + w - 0.55, 0.72)
+    _draw_fig2_protocol(axp)
+    _fig_letter(fig, 0.02, H - 0.04, "a")
+    present = (set(data["fig1"][_odtest_col(data["fig1"])])
+               | set(data["fig2"][_odtest_col(data["fig2"])]))
+    _odour_legend(fig, present, loc="upper center",
+                  anchor=((L + w) / 2 / W, (H - top - 1.25) / H))
+    slots = [(1, 0), (2, 0), (0, 1), (1, 1), (2, 1)]
+    for key, (c, r), letter in zip(["DC", "FND", "NP", "FPD", "PP"], slots, "bcdef"):
+        x0 = L + c * (w + gap)
+        ax = _ax_in(fig, x0, rows_b[r], w, h)
+        first = (c, r) in [(1, 0), (0, 1)]
+        _draw_fig2_paradigm(ax, data, key, ylabel=first, names=first)
+        _fig_letter(fig, x0 - (0.36 if c else 0.8), rows_b[r] + h + 0.3, letter)
+    return fig
+
+
+def make_fig2_panel(data: dict, key: str) -> plt.Figure:
+    """One paradigm panel of Fig 2 as a standalone file (key = DC/FND/NP/FPD/PP).
+    The manuscript uses the composite make_fig2 (fig2_results)."""
+    fig = plt.figure(figsize=(2.6, 2.6))
+    ax = _ax_in(fig, 0.82, 0.5, 1.7, 1.72)
+    _draw_fig2_paradigm(ax, data, key)
     return fig
 
 
@@ -424,23 +520,41 @@ _GADTBH_FILLS = {
 }
 
 
+# Fig 3 style (Dec 2026, variant "V2 + spacing"): boxes tinted by subgroup
+# (GAD blues, Tbh oranges, shared Gal4 control grey), points semi-transparent
+# black (colour is already carried by the boxes), odour pair by shape only, a subtle extra gap between
+# GAD pair | Gal4/CS | Tbh pair, genotypes as a +/- transgene table.
+_FIG3_FILL = {
+    "CSxGAD_RNAi": "#DCEAF6", "VT43924xGAD_RNAi": "#9DC6E6", "VT43924xCS": "#E6E6E6",
+    "VT43924xTBH_RNAi": "#F5C979", "CSxTBH_RNAi": "#FCEBCB",
+}
+_FIG3_POS = {"CSxGAD_RNAi": 0.0, "VT43924xGAD_RNAi": 1.0, "VT43924xCS": 2.2,
+             "VT43924xTBH_RNAi": 3.4, "CSxTBH_RNAi": 4.4}
+_FIG3_TABLE = [
+    ("UAS-GAD-RNAi", {"CSxGAD_RNAi": 1, "VT43924xGAD_RNAi": 1}),
+    ("UAS-Tβh-RNAi", {"VT43924xTBH_RNAi": 1, "CSxTBH_RNAi": 1}),
+    ("VT43924-Gal4", {"VT43924xGAD_RNAi": 1, "VT43924xCS": 1, "VT43924xTBH_RNAi": 1}),
+]
+
+
 def make_fig3(data: dict) -> plt.Figure:
     """Fig 3 — GAD / TBH RNAi knockdown (NF paradigm)."""
     df = data["gadtbh"].copy()
     odtest_col = _odtest_col(df)
     order = [g for g in _GADTBH_ORDER if g in df["Genotype"].unique()]
+    pos = [_FIG3_POS[g] for g in order]
 
     # Printed at full \linewidth (16 cm).
-    fig, ax = plt.subplots(figsize=(6.3, 4.1))
-    jitter_boxplot(
-        ax, df, "Genotype", "IP", order,
-        hue=odtest_col,
-        hue_palette=ODTEST_COLORS, hue_markers=ODTEST_MARKERS,
-        xlabel="", jitter=0.18,
-        box_palette={k: _GADTBH_FILLS.get(k, "#c0c0c0") for k in order},
-        ylim=(-0.7, 1.7),
-        ylabel="Relative Performance Index (PI)",
-    )
+    W, H = 6.3, 4.1
+    fig = plt.figure(figsize=(W, H))
+    ax = _ax_in(fig, 1.05, 0.62, W - 1.05 - 0.12, H - 0.62 - 0.5)
+    swarm_boxplot(ax, df, order, "IP", odtest_col, (-0.7, 1.7),
+                  box_fill=lambda g: _FIG3_FILL[g],
+                  pt_color=lambda g, od: "#1A1A1A", positions=pos,
+                  box_w=0.55, half=0.2, ms=3.6, mec="white", mew=0.4, alpha=0.8,   # fixed (Matthias)
+                  overlap=0.4)
+    ax.set_ylabel("Relative Performance Index (PI)", fontsize=PRINT["label"])
+    genotype_table(ax, order, _FIG3_TABLE, positions=pos, fs=7.5, row_pt=10)
     # Pairwise comparisons — bracket with end ticks pointing at the two boxes.
     for x1, x2, y, label in [
         ("CSxGAD_RNAi",      "VT43924xGAD_RNAi", 0.75, "**"),
@@ -448,16 +562,14 @@ def make_fig3(data: dict) -> plt.Figure:
         ("CSxGAD_RNAi",      "VT43924xCS",        1.15, "**"),
     ]:
         if x1 in order and x2 in order:
-            draw_bracket(ax, order, x1, x2, y, label)
+            draw_bracket(ax, order, x1, x2, y, label, positions=pos)
     # Group-level ANOVA (all three TBH groups) — flat bracket, no end ticks.
     if "VT43924xCS" in order and "CSxTBH_RNAi" in order:
-        draw_bracket(ax, order, "VT43924xCS", "CSxTBH_RNAi", 1.45, "n.s",
-                     tips=False)
-    # Legend outside the axes (right) so it never overlaps the brackets.
-    _odtest_legend(ax, df, odtest_col, loc="center left",
-                   bbox_to_anchor=(1.01, 0.5))
-    apply_print_theme(ax, rotation=25)
-    fig.tight_layout()
+        draw_bracket(ax, order, "VT43924xCS", "CSxTBH_RNAi", 1.45, "n.s.",
+                     tips=False, positions=pos)
+    _odour_legend(fig, set(df[odtest_col]), loc="upper center",
+                  anchor=(0.55, 1 - 0.04 / H), ncol=2, color="#2B2B2B",
+                  ms=ax._swarm_ms, mew=0.4)
     return fig
 
 
@@ -469,7 +581,7 @@ def make_fig4a(data: dict) -> plt.Figure:
     cycle_order = sorted(df[cyc_col].unique())
     brackets = {
         cycle_order[0]: [
-            ("ShiXIIIxCS", "CSxVT43924", 1.7, "n.s"),
+            ("ShiXIIIxCS", "CSxVT43924", 1.7, "n.s."),
         ],
     }
     if len(cycle_order) > 1:
@@ -489,46 +601,117 @@ def make_fig4a(data: dict) -> plt.Figure:
     )
 
 
+def make_fig4a_full(data: dict) -> plt.Figure:
+    """Fig 5a (Dec 2026 restyle): FND after APL silencing at 1 vs 5 cycles.
+    Full width, same x scale as make_fig5 (pitch 0.56, box 0.5, cluster gap
+    0.5); clusters by cycle, black points, grey box = APL silenced, +/-
+    genotype table. Brackets: 1-cycle n.s. (one-way ANOVA); 5-cycle * and **
+    = Tukey HSD (STATS_REPORT "Fig 5a --- FND 5 cycles", same flies as Fig 2c)."""
+    from matplotlib.patches import Patch
+    DK = "#1a1a1a"                        # plot_utils.SWARM_DARK
+    df = data["fig3"].copy()
+    cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
+    df[cyc_col] = df[cyc_col].astype(str)
+    cycles = sorted(df[cyc_col].unique(),
+                    key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
+    cyc_n = {c: int("".join(filter(str.isdigit, c)) or 0) for c in cycles}
+    od_col = _odtest_col(df)
+    df["Genotype"] = df["Genotype"] + "|" + df[cyc_col]
+    genos, sil = GENOTYPE_ORDER, "ShiXIIIxVT43924"
+    step, gap = 0.56, 0.5
+    order, pos, x = [], [], 0.0
+    for i, c in enumerate(cycles):
+        if i:
+            x += gap
+        for g in genos:
+            order.append(f"{g}|{c}"); pos.append(x); x += step
+    P = dict(zip(order, pos))
+
+    # Same inch-per-data-unit as make_fig5 (4.65 in for 6.44 units), so the
+    # boxes print at the width of 5b just below; legend to the right.
+    x_pad = 0.45
+    ax_w = (pos[-1] - pos[0] + 2 * x_pad) * 4.65 / 6.44
+    W, L, h, top, bot = 6.3, 1.55, 1.65, 0.42, 0.66
+    H = bot + h + top
+    fig = plt.figure(figsize=(W, H))
+    ax = _ax_in(fig, L, bot, ax_w, h)
+
+    swarm_boxplot(ax, df, order, "IP", od_col, (-0.3, 1.75),
+                  box_fill=lambda k: _FIG2_FILL.get(k.split("|")[0], "white"),
+                  pt_color=lambda k, od: DK, positions=pos,
+                  box_w=0.5, half=0.18, ms_scale=SWARM_MS_SCALE, mec="white",
+                  mew=0.4, alpha=0.8, overlap=0.4, x_pad=x_pad)
+    ax.set_yticks([0, 0.5, 1.0, 1.5])
+    ax.set_ylabel("Relative PI", fontsize=PRINT["label"])
+
+    table = [(name, {f"{g}|{c}": v for g, v in has.items() for c in cycles})
+             for name, has in _FIG2_TABLE]
+    genotype_table(ax, order, table, positions=pos)
+    for c in cycles:
+        xs = [P[f"{g}|{c}"] for g in genos]
+        n = cyc_n[c]
+        ax.annotate(f"{n} cycle" + ("s" if n > 1 else ""),
+                    ((xs[0] + xs[-1]) / 2, 0),
+                    xycoords=("data", "axes fraction"), xytext=(0, -27),
+                    textcoords="offset points", ha="center", va="top",
+                    fontsize=PRINT["label"], annotation_clip=False)
+
+    c1, c5 = cycles[0], cycles[-1]
+    k = lambda g, c: f"{g}|{c}"
+    brackets = [(k("ShiXIIIxCS", c1), k("CSxVT43924", c1), 1.7, "n.s."),
+                (k("ShiXIIIxCS", c5), k(sil, c5), 1.55, "*"),
+                (k(sil, c5), k("CSxVT43924", c5), 1.75, "**")]
+    for x1, x2, y, lab in brackets:
+        draw_bracket(ax, order, x1, x2, y, lab, positions=pos)
+
+    # Legend to the right of the axes.
+    pk = dict(edgecolor=DK, lw=0.8)
+    handles = [Patch(facecolor=_FIG2_FILL[sil], **pk), Patch(facecolor="white", **pk)]
+    labels = ["APL silenced", "Genetic controls"]
+    for o in sorted(set(df[od_col])):
+        handles.append(Line2D([0], [0], ls="none", marker=ODTEST_MARKERS[o],
+                              ms=ax._swarm_ms, mec="white", mew=0.4, alpha=0.8,
+                              mfc=DK))
+        labels.append(_ODTEST_LABELS[o] + " (1 fly)")
+    fig.legend(handles=handles, labels=labels, loc="center left",
+               bbox_to_anchor=((L + ax_w + 0.25) / W, (bot + h / 2) / H),
+               frameon=False, fontsize=PRINT["legend"], handlelength=1.2,
+               handleheight=1.0, handletextpad=0.5, labelspacing=0.5,
+               borderaxespad=0)
+    return fig
+
+
 def make_fig4b(data: dict) -> plt.Figure:
-    """Fig 4b — NP: CS+ / CS– selective APL blocking."""
+    """Fig 4b — NP: CS+ / CS– selective APL blocking, in the Fig 2 style
+    (thin white boxes, grey fill on the APL-silenced line, Okabe-Ito odour
+    points, +/- genotype table, standalone odour legend above the panels)."""
     df = data["fig5"].copy()
-    odtest_col = _odtest_col(df)
-
-    if "Para" in df.columns and df["Para"].nunique() > 1:
-        para_order = sorted(df["Para"].unique())
-        brackets = {
-            "CS+_Bloc": [
-                ("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s"),
-            ],
-            "CS-_Bloc": [
-                ("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "**"),
-                ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*"),
-            ],
-        }
-        return _faceted_jitter(
-            df, "Para", para_order, brackets,
-            ncols=len(para_order),
-            # printed at full \linewidth (16 cm)
-            figsize=(6.3, 3.6),
-            ylim=(-0.3, 1.6),
-            ylabel="Relative Performance Index (PI)",
-            odtest_col=odtest_col,
-            show_legend=True,
-            titles={"CS+_Bloc": "APL silenced during CS+",
-                    "CS-_Bloc": "APL silenced during CS\u2212"},
-        )
-
-    fig, ax = plt.subplots(figsize=(6, 6))
-    jitter_boxplot(
-        ax, df, "Genotype", "IP", GENOTYPE_ORDER,
-        hue=odtest_col if odtest_col in df.columns else None,
-        hue_palette={"OvOB": "black", "BvOB": "red"},
-        hue_markers={"OvOB": "o", "BvOB": "^"},
-        ylim=(-0.3, 1.6),
-        ylabel="Corrected Performance Index (PI)",
-    )
-    _odtest_legend(ax, df, odtest_col)
-    fig.tight_layout()
+    col = _odtest_col(df)
+    paras = [("CS+_Bloc", "APL silenced during CS+",
+              [("ShiXIIIxCS", "CSxVT43924", 1.1, "n.s.")]),
+             ("CS-_Bloc", "APL silenced during CS\u2212",
+              [("ShiXIIIxCS", "ShiXIIIxVT43924", 0.9, "**"),
+               ("ShiXIIIxVT43924", "CSxVT43924", 1.1, "*")])]
+    W, H = 6.3, 3.22                     # printed at \linewidth = 16 cm
+    fig = plt.figure(figsize=(W, H))
+    L, R, gap, bot, h = 0.82, 0.08, 0.45, 0.55, 2.05
+    w = (W - L - R - gap) / 2
+    for i, (para, title, brackets) in enumerate(paras):
+        x0 = L + i * (w + gap)
+        ax = _ax_in(fig, x0, bot, w, h)
+        sub = df[df["Para"] == para]
+        swarm_boxplot(ax, sub, GENOTYPE_ORDER, "IP", col, (-0.3, 1.6),
+                      box_fill=lambda g: _FIG2_FILL.get(g, "white"),
+                      pt_color=lambda g, od: ODTEST_COLORS[od], **_FIG2_SWARM)
+        ax.set_title(title, fontsize=PRINT["title"], pad=4)
+        ax.set_yticks([0, 0.5, 1.0, 1.5])
+        if i == 0:
+            ax.set_ylabel("Relative PI", fontsize=PRINT["label"], labelpad=2)
+        genotype_table(ax, GENOTYPE_ORDER, _FIG2_TABLE, names=(i == 0))
+        for x1, x2, y, label in brackets:
+            draw_bracket(ax, GENOTYPE_ORDER, x1, x2, y, label)
+    _odour_legend(fig, set(df[col]), loc="upper center",
+                  anchor=(0.5, 1.0), ncol=3, ms=ax._swarm_ms)
     return fig
 
 
@@ -547,79 +730,84 @@ _D2_FILLS = {
 }
 
 
-def make_fig5(data: dict) -> plt.Figure:
-    """Fig 5 — D2 receptor RNAi: NF across training cycles."""
+# Fill colours in the Fig 3 scheme: one hue per RNAi line (light = RNAi
+# effector control, darker = knockdown), grey = shared Gal4 control.
+_D2_FIG_FILL = {"26001xCS": "#DCEAF6", "26001xVT43924": "#4F8FC9",
+                "CSxVT43924": "#E6E6E6",
+                "50621xVT43924": "#E39A2D", "50621xCS": "#FCEBCB"}   # knockdowns darkened (Matthias: variant A)
+_D2_CTRL = ["26001xCS", "CSxVT43924", "50621xCS"]
+_D2_TABLE = [("UAS-D2R-RNAi (26001)", {"26001xCS": 1, "26001xVT43924": 1}),
+             ("UAS-D2R-RNAi (50621)", {"50621xCS": 1, "50621xVT43924": 1}),
+             ("VT43924-Gal4", {"26001xVT43924": 1, "CSxVT43924": 1, "50621xVT43924": 1})]
+
+
+def make_fig5(data: dict, fills: dict | None = None, kd_lw: float | None = None) -> plt.Figure:
+    """Fig 5b — D2 receptor knockdown in APL: FND after 1 vs 5 cycles.
+    Two clusters (all 1-cycle groups, then all 5-cycle groups), each in the
+    order RNAi control, knockdown, Gal4 control, knockdown, RNAi control.
+    Fig 3 colour scheme, black points, +/- transgene table."""
+    fills = _D2_FIG_FILL if fills is None else fills
     df = data["d2"].copy()
     if "Para" in df.columns:
         nf = df[df["Para"] == "Feature-Negative Discrimination"]
         if not nf.empty:
             df = nf
-
     cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
     df[cyc_col] = df[cyc_col].astype(str)
-    cycle_order = sorted(df[cyc_col].unique(),
-                         key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
-    geno_order = [g for g in _D2_GENOTYPE_ORDER if g in df["Genotype"].unique()]
-    palette = {k: _D2_FILLS.get(k, "#c0c0c0") for k in geno_order}
+    cycles = sorted(df[cyc_col].unique(),
+                    key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
+    cyc_n = {c: int("".join(filter(str.isdigit, c)) or 0) for c in cycles}
+    genos = [g for g in _D2_GENOTYPE_ORDER if g in df["Genotype"].unique()]
+    df["Genotype"] = df["Genotype"] + "|" + df[cyc_col]
+    df["_od"] = "OvOB"                    # no odour factor here: plain circles
+    step, gap = 0.56, 0.5                 # box pitch within a cluster; extra gap between
+    order, pos, x = [], [], 0.0
+    for k, c in enumerate(cycles):
+        if k:
+            x += gap
+        for g in genos:
+            order.append(f"{g}|{c}"); pos.append(x); x += step
+    P = dict(zip(order, pos))
 
-    # printed at 0.63 \linewidth (16 cm)
-    fig, ax = plt.subplots(figsize=(4.0, 2.95))
-    sns.boxplot(
-        ax=ax, data=df, x=cyc_col, y="IP", hue="Genotype",
-        order=cycle_order, hue_order=geno_order,
-        palette=palette, width=0.6, fliersize=0, linewidth=PRINT["box_lw"],
-        dodge=True,
-    )
-
-    # Manual scatter aligned to exact seaborn boxplot dodge positions
-    _n = len(geno_order)
-    _offsets = (np.arange(_n) - (_n - 1) / 2) * (0.6 / _n)
-    _rng = np.random.default_rng(0)
-    for _i, _geno in enumerate(geno_order):
-        for _j, _cyc in enumerate(cycle_order):
-            _mask = (df["Genotype"] == _geno) & (df[cyc_col] == _cyc)
-            _yv = df.loc[_mask, "IP"].values
-            if len(_yv) == 0:
-                continue
-            _xv = _j + _offsets[_i] + _rng.uniform(-0.02, 0.02, len(_yv))
-            ax.scatter(_xv, _yv, s=6, color="black", alpha=0.65, zorder=3, linewidths=0)
-
-    ax.axhline(0, color="red", linestyle=":", linewidth=1.2, zorder=0.5)
-    ax.set_ylim(-0.7, 2.2)
-    ax.set_ylabel("Relative Performance Index (PI)")
-    ax.set_xlabel("Number of cycles")
-
-    handles, labels_leg = ax.get_legend_handles_labels()
-    n = len(geno_order)
-    labels_leg = [GENOTYPE_LABELS.get(l, l) for l in labels_leg[:n]]
-    ax.legend(handles[:n], labels_leg, title="Genotype",
-              loc="center left", bbox_to_anchor=(1.01, 0.5),
-              prop=dict(size=PRINT["legend"], style="italic"),
-              title_fontsize=PRINT["label"], frameon=False,
-              handlelength=1.2, handletextpad=0.4, labelspacing=0.3)
-    apply_print_theme(ax, geno_ticks=False, rotation=0)
-    for tick in ax.get_xticklabels():
-        tick.set_ha("center")
-
-    # Cross-cycle significance brackets at y=1.9
-    if len(cycle_order) == 2:
-        _n2 = len(geno_order)
-        offsets = (np.arange(_n2) - (_n2 - 1) / 2) * (0.6 / _n2)
-        dodge_offsets = {g: offsets[i] for i, g in enumerate(geno_order)}
-        y_annot, tip = 1.9, 0.06
-        for geno, lab in [("26001xCS", ""), ("CSxVT43924", "**"), ("50621xCS", "")]:
-            if geno not in dodge_offsets:
-                continue
-            off = dodge_offsets[geno]
-            x0, x1 = 0 + off, 1 + off
-            ax.plot([x0, x0, x1, x1],
-                    [y_annot - tip, y_annot, y_annot, y_annot - tip],
-                    lw=PRINT["line_lw"], color="black", clip_on=False)
-            if lab:
-                ax.text((x0 + x1) / 2, y_annot - 0.02, lab,
-                        ha="center", va="bottom", fontsize=PRINT["star"])
-
-    fig.tight_layout()
+    W, H = 6.3, 3.6                       # printed at \linewidth = 16 cm
+    fig = plt.figure(figsize=(W, H))
+    ax = _ax_in(fig, 1.55, 0.95, W - 1.55 - 0.1, H - 0.95 - 0.5)
+    swarm_boxplot(ax, df, order, "IP", "_od", (-0.7, 1.75),
+                  box_fill=lambda k: fills[k.split("|")[0]],
+                  pt_color=lambda k, od: "#1A1A1A", positions=pos,
+                  box_lw=(None if kd_lw is None else
+                          lambda k: kd_lw if "xVT43924" in k and not k.startswith("CS")
+                          else 0.8),   # plot_utils.SWARM_BOX_LW
+                  box_w=0.5, half=0.18, ms_scale=SWARM_MS_SCALE, mec="white",
+                  mew=0.4, alpha=0.8, overlap=0.4, x_pad=0.45)
+    ax.set_yticks([-0.5, 0, 0.5, 1.0, 1.5])
+    ax.set_ylabel("Relative PI", fontsize=PRINT["label"])
+    table = [(name, {f"{g}|{c}": v for g, v in has.items() for c in cycles})
+             for name, has in _D2_TABLE]
+    genotype_table(ax, order, table, positions=pos)
+    for c in cycles:                       # cycle-number label under each cluster
+        xs = [P[f"{g}|{c}"] for g in genos]
+        n = cyc_n[c]
+        ax.annotate(f"{n} cycle" + ("s" if n > 1 else ""), ((xs[0] + xs[-1]) / 2, 0),
+                    xycoords=("data", "axes fraction"), xytext=(0, -36),
+                    textcoords="offset points", ha="center", va="top",
+                    fontsize=PRINT["label"], annotation_clip=False)
+    # Pooled contrast (controls, 1 vs 5 cycles): in each cluster a comb joins
+    # the three control boxes; a bracket between the two combs carries the label.
+    if len(cycles) == 2:
+        lw, tip, y1, y2 = PRINT["line_lw"], 0.06, 1.8, 2.02
+        ctrl = [g for g in _D2_CTRL if g in genos]
+        mids = []
+        for c in cycles:
+            xs = [P[f"{g}|{c}"] for g in ctrl]
+            for xc in xs:
+                ax.plot([xc, xc], [y1 - tip, y1], c="black", lw=lw, clip_on=False)
+            ax.plot([xs[0], xs[-1]], [y1, y1], c="black", lw=lw, clip_on=False)
+            mids.append((xs[0] + xs[-1]) / 2)
+        ax.plot([mids[0], mids[0], mids[1], mids[1]], [y1, y2, y2, y1],
+                c="black", lw=lw, clip_on=False)
+        ax.text(sum(mids) / 2, y2 - tip * 0.3, "**", ha="center", va="bottom",
+                fontsize=PRINT["star"])
     return fig
 
 
@@ -749,7 +937,7 @@ def make_supp4(data: dict) -> plt.Figure:
     df_beh = data["fig2"].copy()
     beh_brackets = {
         "Feature-Positive Discrimination":  [("ShiXIIIxCS", "ShiXIIIxVT43924", 1.6, "**")],
-        "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s")],
+        "Positive Patterning": [("ShiXIIIxCS", "CSxVT43924", 1.5, "n.s.")],
     }
     for key, para in [("b1", "Feature-Positive Discrimination"), ("b2", "Positive Patterning")]:
         ax = axd[key]
@@ -790,6 +978,7 @@ FIGURES: dict = {
     # per-panel subfigure layout (sections/results/3_behaviour.tex). Panel (a)
     # is the hand-made protocol diagram (scripts/make_fig2a_protocol.py) plus
     # this legend.
+    "fig2_results": make_fig2,   # composite used by the manuscript (Dec 2026)
     "fig2_legend": make_fig2_legend,
     "fig2_DC":     lambda data: make_fig2_panel(data, "DC"),
     "fig2_FND":    lambda data: make_fig2_panel(data, "FND"),
@@ -800,7 +989,7 @@ FIGURES: dict = {
     # 4_gaba.tex, 5_cs_timing.tex, 6_d2.tex) rather than this repo's own
     # historical fig3/fig4a/fig4b/fig5 naming.
     "fig3_results":   make_fig3,
-    "fig4a_nf":       make_fig4a,
+    "fig4a_nf":       make_fig4a_full,   # Fig 5a (Dec 2026 restyle)
     "fig4c_results":  make_fig4b,
     "fig5_results":   make_fig5,
     # Supplementary figures

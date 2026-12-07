@@ -200,6 +200,26 @@ Fig 5a --- FND 1 cycle   [hypothesis: APL silencing $\to$ one-cycle FND?]
      CSxVT43924         mean=+0.555  t(11)=+3.92  p=0.0024  d=+1.13  *
 
 ========================================================================
+Fig 5a --- FND 5 cycles   [hypothesis: APL silencing $\to$ five-cycle FND?]
+   AICc model selection:
+       << Genotype                           AICc=   -98.8  dAICc=  0.0
+       << Genotype + OdTest                  AICc=   -98.8  dAICc=  0.0
+          Genotype + Device                  AICc=   -96.4  dAICc=  2.5
+          Genotype + OdTest + Device         AICc=   -96.4  dAICc=  2.5
+   selected: IP ~ Genotype
+   Genotype:  F2,48 = 7.71   p = 0.0012   (n=51)
+   Tukey  ShiXIIIxCS       vs ShiXIIIxVT43924   Δ=+0.334  p=0.025
+   Tukey  ShiXIIIxCS       vs CSxVT43924        Δ=-0.136  p=0.517
+   Tukey  ShiXIIIxVT43924  vs CSxVT43924        Δ=-0.469  p=0.0011
+   effect size (control vs ShiXIIIxVT43924):
+     ShiXIIIxCS         Δ=+0.334  d=+0.93  g=+0.91  95%CI[+0.088, +0.559]
+     CSxVT43924         Δ=+0.469  d=+1.29  g=+1.26  95%CI[+0.232, +0.702]
+   chance level (one-sample t vs 0):
+     ShiXIIIxCS         mean=+0.706  t(16)=+8.32  p=3.3e-07  d=+2.02  *
+     ShiXIIIxVT43924    mean=+0.372  t(16)=+4.20  p=0.0007  d=+1.02  *
+     CSxVT43924         mean=+0.841  t(16)=+9.63  p=4.6e-08  d=+2.34  *
+
+========================================================================
 Fig 5a --- FND 1 vs 5 cycles   [hypothesis: APL silencing $\to$ improvement across cycles?]
    AICc model selection:
        << Cond + NbCycle + Cond*NbCycle + Exp      AICc=  -181.2  dAICc=  0.0
