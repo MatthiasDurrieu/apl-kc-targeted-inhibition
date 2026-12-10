@@ -738,8 +738,8 @@ _D2_FIG_FILL = {"26001xCS": "#DCEAF6", "26001xVT43924": "#4F8FC9",
                 "CSxVT43924": "#E6E6E6",
                 "50621xVT43924": "#E39A2D", "50621xCS": "#FCEBCB"}   # knockdowns darkened (Matthias: variant A)
 _D2_CTRL = ["26001xCS", "CSxVT43924", "50621xCS"]
-_D2_TABLE = [("UAS-D2R-RNAi (26001)", {"26001xCS": 1, "26001xVT43924": 1}),
-             ("UAS-D2R-RNAi (50621)", {"50621xCS": 1, "50621xVT43924": 1}),
+_D2_TABLE = [("UAS-Dop2R-RNAi (26001)", {"26001xCS": 1, "26001xVT43924": 1}),
+             ("UAS-Dop2R-RNAi (50621)", {"50621xCS": 1, "50621xVT43924": 1}),
              ("VT43924-Gal4", {"26001xVT43924": 1, "CSxVT43924": 1, "50621xVT43924": 1})]
 
 
