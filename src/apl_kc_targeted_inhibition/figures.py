@@ -971,78 +971,72 @@ def make_supp4(data: dict) -> plt.Figure:
 # CURRENT BIOLOGY VERSION (Dec 2026): Fig 1d ablation, Fig 2 with FND 1 vs 5
 # ══════════════════════════════════════════════════════════════════════════════
 
-# Fig 1d variants = Fig 1S1 cells b, e, f, g. Colours: base model green and
-# full model orange as the highlighted borders of Fig 1S1; "both, CS+ and CS-"
-# shares the full model's hue (same mechanisms), dashed (different gating).
+# Fig 1d variants = Fig S1 (suppfig5) cells b, e, f, g, drawn in Fig S1's
+# style (scripts/make_supp5.py::_plot_panel): x = protocol, hue = training
+# cycle, unfilled viridis boxes, no points, red dotted zero line. As in Fig S1,
+# the base model (green) and the full model (orange) get a coloured border.
 _ABL_VARIANTS = [
-    # key,       legend label,                              colour,    ls,  marker
-    ("sparse",   "Sparse coding only",                      "#1b9e77", "-",  "s"),
-    ("targeted", "Targeted inhibition only (CS−)",       "#7570b3", "-",  "^"),
-    ("both_all", "Both, targeted in CS+ and CS−",        "#d95f02", "--", "D"),
-    ("both_csm", "Both, targeted in CS− only (full model)", "#d95f02", "-", "o"),
+    # key,       panel title,                                   border colour
+    ("sparse",   "Sparse coding only\n(base model)",            "#1b9e77"),
+    ("targeted", "Targeted inhibition\nonly (CS−)",             None),
+    ("both_all", "Both, targeted\nin CS+ and CS−",              None),
+    ("both_csm", "Both, targeted in CS−\n(full model)",         "#d95f02"),
 ]
 
 
-def _median_boot_ci(y, n_boot=5000, ci=95, rng=None):
-    rng = np.random.default_rng(0) if rng is None else rng
-    y = np.asarray(y, float)
-    b = np.median(rng.choice(y, (n_boot, len(y)), replace=True), axis=1)
-    lo, hi = np.percentile(b, [(100 - ci) / 2, 100 - (100 - ci) / 2])
-    return np.median(y), lo, hi
-
-
-def make_fig1d_ablation(data: dict, protocols=(("NF", "FND"), ("NP", "NP"))) -> plt.Figure:
+def make_fig1d_ablation(data: dict, protocols=("NF", "NP")) -> plt.Figure:
     """Fig 1d (CB version): FND and NP across training cycles for four model
-    variants (Fig 1S1 b, e, f, g). Median over the 100 simulated flies with
-    the 95% bootstrap CI of the median (5000 resamples of flies)."""
+    variants (Fig S1 b, e, f, g), as cycle-wise viridis boxplots (Fig S1 style).
+    N = 100 simulated flies per box."""
+    protocols = list(protocols)
     df = data["fig1d_ablation"].copy()
-    df["NbCycles"] = df["NbCycles"].astype(str).str.extract(r"(\d+)", expand=False).astype(int)
-    cycles = sorted(df["NbCycles"].unique())
-    aw, ah, L, gap, bot, top = 1.45, 1.5, 0.55, 0.32, 0.42, 0.25
-    W, H = L + 2 * aw + gap + 2.05, bot + ah + top
+    df = df[df["Protocol"].isin(protocols)]
+    df, cyc, cyc_order = _norm_cycle(df)
+    palette = _viridis_palette(cyc_order)
+    aw, ah, L, gap, bot, top, R = 1.18, 1.45, 0.5, 0.12, 0.22, 0.42, 0.62
+    n = len(_ABL_VARIANTS)
+    W, H = L + n * aw + (n - 1) * gap + R, bot + ah + top
     fig = plt.figure(figsize=(W, H))
-    rng = np.random.default_rng(0)
-    rows = []
-    axes = []
-    for i, (code, name) in enumerate(protocols):
+    axes, rows = [], []
+    for i, (key, title, border) in enumerate(_ABL_VARIANTS):
         ax = _ax_in(fig, L + i * (aw + gap), bot, aw, ah)
         axes.append(ax)
-        for key, lab, col, ls, mk in _ABL_VARIANTS:
-            sub = df[(df["Variant"] == key) & (df["Protocol"] == code)]
-            st = np.array([_median_boot_ci(sub.loc[sub["NbCycles"] == c, "IP"], rng=rng)
-                           for c in cycles])
-            for c, (m, lo, hi) in zip(cycles, st):
-                rows.append(dict(protocol=name, variant=key, cycle=c, median=m,
-                                 ci_lo=lo, ci_hi=hi,
-                                 n=int((sub["NbCycles"] == c).sum())))
-            full = key == "both_csm"
-            ax.fill_between(cycles, st[:, 1], st[:, 2], color=col,
-                            alpha=0.18 if full else 0.13, lw=0, zorder=1)
-            ax.plot(cycles, st[:, 0], color=col, ls=ls, lw=1.6 if full else 1.1,
-                    marker=mk, ms=3.6 if full else 3.0, mec="white", mew=0.4,
-                    zorder=4 if full else 3, label=lab, clip_on=False)
-        ax.axhline(0, color="red", ls=":", lw=1.2, zorder=0.5)
-        ax.set_title(name, fontsize=PRINT["title"], pad=4)
-        ax.set_xticks(cycles)
-        ax.set_xlim(cycles[0] - 0.3, cycles[-1] + 0.3)
+        sub = df[df["Variant"] == key]
+        sns.boxplot(
+            ax=ax, data=sub, x="Protocol", y="IP", hue=cyc,
+            order=protocols, hue_order=cyc_order,
+            palette=palette, fill=False, width=0.62, gap=0.08, fliersize=0,
+            linewidth=PRINT["box_lw"],
+        )
+        if ax.get_legend() is not None:
+            ax.get_legend().remove()
+        ax.axhline(0, color="red", lw=1.0, ls=":", zorder=0.5)
+        ax.set_title(title, fontsize=PRINT["label"], pad=3)
+        ax.set_xlabel(""); ax.set_ylabel("")
         for s_ in ("top", "right"):
             ax.spines[s_].set_visible(False)
         for s_ in ("left", "bottom"):
             ax.spines[s_].set_linewidth(PRINT["line_lw"])
+        if border is not None:
+            for sp in ax.spines.values():
+                sp.set_visible(True); sp.set_edgecolor(border); sp.set_linewidth(1.6)
         ax.tick_params(labelsize=PRINT["tick"], width=PRINT["line_lw"], length=3)
+        for t in ax.get_xticklabels():
+            t.set_fontweight("bold")
+        for (p, c), g in sub.groupby(["Protocol", cyc]):
+            q1, med, q3 = np.percentile(g["IP"], [25, 50, 75])
+            rows.append(dict(variant=key, protocol=_XTICK_LABELS.get(p, p),
+                             cycle=int(c), median=med, q1=q1, q3=q3, n=len(g)))
     lo = min(a.get_ylim()[0] for a in axes); hi = max(a.get_ylim()[1] for a in axes)
-    for a in axes:
-        a.set_ylim(lo, hi)
-    axes[1].tick_params(labelleft=False)
-    axes[0].set_ylabel("Learning index (LI)", fontsize=PRINT["label"], labelpad=2)
-    fig.text((L + aw + gap / 2) / W, 0.02 / H, "Training cycles", ha="center",
-             va="bottom", fontsize=PRINT["label"])
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="center left",
-               bbox_to_anchor=((L + 2 * aw + gap + 0.15) / W, (bot + ah / 2) / H),
-               frameon=False, fontsize=PRINT["legend"], title="APL function in the model",
-               title_fontsize=PRINT["legend"], handlelength=2.2, labelspacing=0.6,
-               borderaxespad=0, alignment="left")
+    for a in axes[1:]:
+        a.set_ylim(lo, hi); a.tick_params(labelleft=False)
+    axes[0].set_ylim(lo, hi)
+    axes[0].set_ylabel("Learning Index (LI)", fontsize=PRINT["label"], labelpad=2)
+    handles = [plt.Line2D([0], [0], color=palette[c], lw=2.0, label=c) for c in cyc_order]
+    fig.legend(handles=handles, loc="center left", title="Training\ncycle",
+               bbox_to_anchor=((L + n * aw + (n - 1) * gap + 0.08) / W, (bot + ah / 2) / H),
+               frameon=False, fontsize=PRINT["legend"], title_fontsize=PRINT["legend"],
+               handlelength=1.4, borderaxespad=0)
     out = Path("figures/csv"); out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out / "fig1d_ablation_cb_medians.csv", index=False)
     return fig
