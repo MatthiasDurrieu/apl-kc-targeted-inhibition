@@ -1087,37 +1087,36 @@ def _draw_fnd_1v5(ax, data, names=True):
 
 
 def make_fig2_cb(data: dict) -> plt.Figure:
-    """Fig 2 (Current Biology version): (a) protocol + odour legend over two
-    slots, (b) DC, (c) FND at 1 and 5 cycles over two slots (replaces eLife
-    Fig 2c and Fig 5a), (d) NP, (e) FPD, (f) PP. 3 x 3 grid of the eLife
-    Fig 2 slot size (same box width and scale)."""
-    W, L, R, gap = _FIG2_SIZE[0], 0.82, 0.08, 0.45
-    w = (W - L - R - 2 * gap) / 3
-    h, top, rgap1, rgap2, bot = 1.85, 0.32, 0.95, 1.12, 0.55
-    H = top + 3 * h + rgap1 + rgap2 + bot
+    """Fig 2 (Current Biology version) on a 4 x 2 grid of equal slots:
+    top (a) protocol, (b) DC, (c) FND at 1 and 5 cycles over two slots
+    (replaces eLife Fig 2c and Fig 5a); bottom (d) NP, (e) FPD, (f) PP and
+    the odour legend in the fourth slot. Same box width in every panel."""
+    W, L, R, gap = _FIG2_SIZE[0], 0.82, 0.08, 0.42
+    w = (W - L - R - 3 * gap) / 4
+    h, top, rgap, bot = 1.95, 0.32, 0.9, 0.62
+    H = top + 2 * h + rgap + bot
     fig = plt.figure(figsize=(W, H))
-    rb = [H - top - h, H - top - 2 * h - rgap1, H - top - 3 * h - rgap1 - rgap2]
+    rb = [H - top - h, H - top - 2 * h - rgap]
     x0 = lambda c: L + c * (w + gap)
-    # (a) protocol over slots 0-1 (upper part), odour legend below it
-    axp = _ax_in(fig, 0.42, rb[0] + h - 0.95, 2 * w + gap + L - 0.42 - 0.2, 0.9)
+    # (a) protocol in the first slot
+    axp = _ax_in(fig, 0.42, rb[0] + h - 1.0, L + w - 0.5, 0.85)
     _draw_fig2_protocol(axp)
     _fig_letter(fig, 0.02, H - 0.04, "a")
+    singles = [("DC", 1, 0, "b", True, True), ("NP", 0, 1, "d", True, True),
+               ("FPD", 1, 1, "e", False, False), ("PP", 2, 1, "f", False, False)]
+    for key, c, r, letter, ylab, names in singles:
+        ax = _ax_in(fig, x0(c), rb[r], w, h)
+        _draw_fig2_paradigm(ax, data, key, ylabel=ylab, names=names)
+        _fig_letter(fig, x0(c) - (0.8 if c == 0 else 0.36), rb[r] + h + 0.3, letter)
+    axc = _ax_in(fig, x0(2), rb[0], 2 * w + gap, h)
+    _draw_fnd_1v5(axc, data, names=False)
+    _fig_letter(fig, x0(2) - 0.36, rb[0] + h + 0.3, "c")
+    # odour legend in the free fourth slot of the bottom row
     present = (set(data["fig1"][_odtest_col(data["fig1"])])
                | set(data["fig2"][_odtest_col(data["fig2"])])
                | set(data["fig3"][_odtest_col(data["fig3"])]))
-    _odour_legend(fig, present, loc="upper center",
-                  anchor=((0.42 + (2 * w + gap + L - 0.62) / 2) / W, (rb[0] + h - 1.5) / H))
-    # (b) DC, (d) NP, (e) FPD, (f) PP: single slots; (c) FND 1 vs 5: two slots
-    singles = [("DC", 2, 0, "b", True), ("NP", 2, 1, "d", False),
-               ("FPD", 0, 2, "e", True), ("PP", 1, 2, "f", False)]
-    for key, c, r, letter, first in singles:
-        ax = _ax_in(fig, x0(c), rb[r], w, h)
-        _draw_fig2_paradigm(ax, data, key, ylabel=first, names=first)
-        _fig_letter(fig, x0(c) - (0.8 if c == 0 else 0.36), rb[r] + h + 0.3, letter)
-    axc = _ax_in(fig, x0(0), rb[1], 2 * w + gap, h)
-    _draw_fnd_1v5(axc, data)
-    axc.set_ylabel("Relative PI", fontsize=PRINT["label"], labelpad=2)
-    _fig_letter(fig, x0(0) - 0.8, rb[1] + h + 0.3, "c")
+    _odour_legend(fig, present, loc="center",
+                  anchor=((x0(3) + w / 2) / W, (rb[1] + h / 2) / H), ncol=1)
     return fig
 
 
