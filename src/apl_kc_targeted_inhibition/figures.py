@@ -76,6 +76,8 @@ def load_all_data(data_dir: Path) -> dict:
         "fig1c_trad":         rd(mod / "model_fig1c_traditional.csv"),
         "fig1c_kc":           rd(mod / "model_fig1c_kc_modulation.csv"),
         "supp1_gradual":      rd(mod / "model_supp1_gradual.csv"),
+        # Fig 1d (CB version): four Fig 1S1 cells, scripts/make_fig1d_ablation_data.py
+        "fig1d_ablation":     rd(mod / "model_fig1d_ablation.csv"),
         "model_kc":           rd(mod / "model_kc_modulation.csv"),
         "model_blocked":      rd(mod / "model_traditional.csv"),
         "model_comp":         rd(mod / "model_apl_comparison.csv"),
@@ -964,6 +966,167 @@ def make_supp4(data: dict) -> plt.Figure:
     return fig
 
 
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CURRENT BIOLOGY VERSION (Dec 2026): Fig 1d ablation, Fig 2 with FND 1 vs 5
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Fig 1d variants = Fig 1S1 cells b, e, f, g. Colours: base model green and
+# full model orange as the highlighted borders of Fig 1S1; "both, CS+ and CS-"
+# shares the full model's hue (same mechanisms), dashed (different gating).
+_ABL_VARIANTS = [
+    # key,       legend label,                              colour,    ls,  marker
+    ("sparse",   "Sparse coding only",                      "#1b9e77", "-",  "s"),
+    ("targeted", "Targeted inhibition only (CS−)",       "#7570b3", "-",  "^"),
+    ("both_all", "Both, targeted in CS+ and CS−",        "#d95f02", "--", "D"),
+    ("both_csm", "Both, targeted in CS− only (full model)", "#d95f02", "-", "o"),
+]
+
+
+def _median_boot_ci(y, n_boot=5000, ci=95, rng=None):
+    rng = np.random.default_rng(0) if rng is None else rng
+    y = np.asarray(y, float)
+    b = np.median(rng.choice(y, (n_boot, len(y)), replace=True), axis=1)
+    lo, hi = np.percentile(b, [(100 - ci) / 2, 100 - (100 - ci) / 2])
+    return np.median(y), lo, hi
+
+
+def make_fig1d_ablation(data: dict, protocols=(("NF", "FND"), ("NP", "NP"))) -> plt.Figure:
+    """Fig 1d (CB version): FND and NP across training cycles for four model
+    variants (Fig 1S1 b, e, f, g). Median over the 100 simulated flies with
+    the 95% bootstrap CI of the median (5000 resamples of flies)."""
+    df = data["fig1d_ablation"].copy()
+    df["NbCycles"] = df["NbCycles"].astype(str).str.extract(r"(\d+)", expand=False).astype(int)
+    cycles = sorted(df["NbCycles"].unique())
+    aw, ah, L, gap, bot, top = 1.45, 1.5, 0.55, 0.32, 0.42, 0.25
+    W, H = L + 2 * aw + gap + 2.05, bot + ah + top
+    fig = plt.figure(figsize=(W, H))
+    rng = np.random.default_rng(0)
+    rows = []
+    axes = []
+    for i, (code, name) in enumerate(protocols):
+        ax = _ax_in(fig, L + i * (aw + gap), bot, aw, ah)
+        axes.append(ax)
+        for key, lab, col, ls, mk in _ABL_VARIANTS:
+            sub = df[(df["Variant"] == key) & (df["Protocol"] == code)]
+            st = np.array([_median_boot_ci(sub.loc[sub["NbCycles"] == c, "IP"], rng=rng)
+                           for c in cycles])
+            for c, (m, lo, hi) in zip(cycles, st):
+                rows.append(dict(protocol=name, variant=key, cycle=c, median=m,
+                                 ci_lo=lo, ci_hi=hi,
+                                 n=int((sub["NbCycles"] == c).sum())))
+            full = key == "both_csm"
+            ax.fill_between(cycles, st[:, 1], st[:, 2], color=col,
+                            alpha=0.18 if full else 0.13, lw=0, zorder=1)
+            ax.plot(cycles, st[:, 0], color=col, ls=ls, lw=1.6 if full else 1.1,
+                    marker=mk, ms=3.6 if full else 3.0, mec="white", mew=0.4,
+                    zorder=4 if full else 3, label=lab, clip_on=False)
+        ax.axhline(0, color="red", ls=":", lw=1.2, zorder=0.5)
+        ax.set_title(name, fontsize=PRINT["title"], pad=4)
+        ax.set_xticks(cycles)
+        ax.set_xlim(cycles[0] - 0.3, cycles[-1] + 0.3)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+        for s_ in ("left", "bottom"):
+            ax.spines[s_].set_linewidth(PRINT["line_lw"])
+        ax.tick_params(labelsize=PRINT["tick"], width=PRINT["line_lw"], length=3)
+    lo = min(a.get_ylim()[0] for a in axes); hi = max(a.get_ylim()[1] for a in axes)
+    for a in axes:
+        a.set_ylim(lo, hi)
+    axes[1].tick_params(labelleft=False)
+    axes[0].set_ylabel("Learning index (LI)", fontsize=PRINT["label"], labelpad=2)
+    fig.text((L + aw + gap / 2) / W, 0.02 / H, "Training cycles", ha="center",
+             va="bottom", fontsize=PRINT["label"])
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="center left",
+               bbox_to_anchor=((L + 2 * aw + gap + 0.15) / W, (bot + ah / 2) / H),
+               frameon=False, fontsize=PRINT["legend"], title="APL function in the model",
+               title_fontsize=PRINT["legend"], handlelength=2.2, labelspacing=0.6,
+               borderaxespad=0, alignment="left")
+    out = Path("figures/csv"); out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(out / "fig1d_ablation_cb_medians.csv", index=False)
+    return fig
+
+
+def _draw_fnd_1v5(ax, data, names=True):
+    """Fig 2c (CB version): FND after APL silencing at 1 and 5 cycles, Fig 2
+    style (white boxes, grey = APL silenced, Okabe-Ito odour points). The
+    5-cycle groups are the Fig 2 FND screen data (identical flies), so this
+    panel replaces the eLife Fig 2c and Fig 5a. Brackets: 1 cycle n.s.
+    (one-way ANOVA); 5 cycles Tukey HSD (STATS_REPORT 'Fig 5a --- FND 5
+    cycles', same as eLife Fig 2c)."""
+    df = data["fig3"].copy()
+    cyc_col = "NbCycle" if "NbCycle" in df.columns else "NbCycles"
+    df[cyc_col] = df[cyc_col].astype(str)
+    cycles = sorted(df[cyc_col].unique(),
+                    key=lambda s: int("".join(filter(str.isdigit, s)) or "0"))
+    od_col = _odtest_col(df)
+    df["Genotype"] = df["Genotype"] + "|" + df[cyc_col]
+    genos, sil = GENOTYPE_ORDER, "ShiXIIIxVT43924"
+    cl_gap = 1.0                      # extra space between the cycle clusters
+    order, pos = [], []
+    for i, c in enumerate(cycles):
+        for j, g in enumerate(genos):
+            order.append(f"{g}|{c}"); pos.append(i * (len(genos) + cl_gap) + j)
+    swarm_boxplot(ax, df, order, "IP", od_col, (-0.45, 2.0),
+                  box_fill=lambda k: _FIG2_FILL.get(k.split("|")[0], "white"),
+                  pt_color=lambda k, od: ODTEST_COLORS[od], positions=pos,
+                  **_FIG2_SWARM)
+    ax.set_title("FND", fontsize=PRINT["title"], pad=4)
+    table = [(name, {f"{g}|{c}": v for g, v in has.items() for c in cycles})
+             for name, has in _FIG2_TABLE]
+    genotype_table(ax, order, table, positions=pos, names=names)
+    P = dict(zip(order, pos))
+    for c in cycles:
+        xs = [P[f"{g}|{c}"] for g in genos]
+        n = int("".join(filter(str.isdigit, c)))
+        ax.annotate(f"{n} cycle" + ("s" if n > 1 else ""), ((xs[0] + xs[-1]) / 2, 0),
+                    xycoords=("data", "axes fraction"), xytext=(0, -26),
+                    textcoords="offset points", ha="center", va="top",
+                    fontsize=PRINT["label"], annotation_clip=False)
+    k = lambda g, c: f"{g}|{c}"
+    c1, c5 = cycles[0], cycles[-1]
+    for x1, x2, y, lab in [(k("ShiXIIIxCS", c1), k("CSxVT43924", c1), 1.7, "n.s."),
+                           (k("ShiXIIIxCS", c5), k(sil, c5), 1.7, "*"),
+                           (k(sil, c5), k("CSxVT43924", c5), 1.85, "**")]:
+        draw_bracket(ax, order, x1, x2, y, lab, positions=pos)
+
+
+def make_fig2_cb(data: dict) -> plt.Figure:
+    """Fig 2 (Current Biology version): (a) protocol + odour legend over two
+    slots, (b) DC, (c) FND at 1 and 5 cycles over two slots (replaces eLife
+    Fig 2c and Fig 5a), (d) NP, (e) FPD, (f) PP. 3 x 3 grid of the eLife
+    Fig 2 slot size (same box width and scale)."""
+    W, L, R, gap = _FIG2_SIZE[0], 0.82, 0.08, 0.45
+    w = (W - L - R - 2 * gap) / 3
+    h, top, rgap1, rgap2, bot = 1.85, 0.32, 0.95, 1.12, 0.55
+    H = top + 3 * h + rgap1 + rgap2 + bot
+    fig = plt.figure(figsize=(W, H))
+    rb = [H - top - h, H - top - 2 * h - rgap1, H - top - 3 * h - rgap1 - rgap2]
+    x0 = lambda c: L + c * (w + gap)
+    # (a) protocol over slots 0-1 (upper part), odour legend below it
+    axp = _ax_in(fig, 0.42, rb[0] + h - 0.95, 2 * w + gap + L - 0.42 - 0.2, 0.9)
+    _draw_fig2_protocol(axp)
+    _fig_letter(fig, 0.02, H - 0.04, "a")
+    present = (set(data["fig1"][_odtest_col(data["fig1"])])
+               | set(data["fig2"][_odtest_col(data["fig2"])])
+               | set(data["fig3"][_odtest_col(data["fig3"])]))
+    _odour_legend(fig, present, loc="upper center",
+                  anchor=((0.42 + (2 * w + gap + L - 0.62) / 2) / W, (rb[0] + h - 1.5) / H))
+    # (b) DC, (d) NP, (e) FPD, (f) PP: single slots; (c) FND 1 vs 5: two slots
+    singles = [("DC", 2, 0, "b", True), ("NP", 2, 1, "d", False),
+               ("FPD", 0, 2, "e", True), ("PP", 1, 2, "f", False)]
+    for key, c, r, letter, first in singles:
+        ax = _ax_in(fig, x0(c), rb[r], w, h)
+        _draw_fig2_paradigm(ax, data, key, ylabel=first, names=first)
+        _fig_letter(fig, x0(c) - (0.8 if c == 0 else 0.36), rb[r] + h + 0.3, letter)
+    axc = _ax_in(fig, x0(0), rb[1], 2 * w + gap, h)
+    _draw_fnd_1v5(axc, data)
+    axc.set_ylabel("Relative PI", fontsize=PRINT["label"], labelpad=2)
+    _fig_letter(fig, x0(0) - 0.8, rb[1] + h + 0.3, "c")
+    return fig
+
+
 # ── Figure registry ────────────────────────────────────────────────────────────
 
 FIGURES: dict = {
@@ -992,6 +1155,9 @@ FIGURES: dict = {
     "fig4a_nf":       make_fig4a_full,   # Fig 5a (Dec 2026 restyle)
     "fig4c_results":  make_fig4b,
     "fig5_results":   make_fig5,
+    # Current Biology version (Dec 2026); eLife files above kept unchanged
+    "fig1d_ablation_cb": make_fig1d_ablation,
+    "fig2_results_cb":   make_fig2_cb,
     # Supplementary figures
     "supp1":  make_supp1,
     "supp2":  make_supp2,
