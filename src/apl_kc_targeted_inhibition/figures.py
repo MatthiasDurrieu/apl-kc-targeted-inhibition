@@ -836,7 +836,7 @@ def make_supp1(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_xlabel("Protocol")
     ax.set_ylabel("Learning Index (LI)")
-    ax.legend(title="NbCycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
+    ax.legend(title="Training cycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
               fontsize=9, title_fontsize=10, frameon=False)
     apply_theme(ax)
     fig.tight_layout()
@@ -862,9 +862,9 @@ def make_supp2(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
     )
     ax.axhline(0, color="red", linestyle=":", linewidth=2)
     ax.set_xlabel("Protocol")
-    ax.set_ylabel("Learning Index (LI)")
+    ax.set_ylabel("CS− ΔMBON")
     ax.set_title("CS− elicited avoidance", fontsize=12)
-    ax.legend(title="NbCycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
+    ax.legend(title="Training cycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
               fontsize=9, title_fontsize=10, frameon=False)
     apply_theme(ax)
     fig.tight_layout()
@@ -903,7 +903,7 @@ def make_supp3(data: dict, protocols=("DC", "RL")) -> plt.Figure:
             ax.get_legend().remove()
         apply_theme(ax)
 
-    fig.legend(handles, labels, title="NbCycles", loc="center right",
+    fig.legend(handles, labels, title="Training cycles", loc="center right",
                fontsize=10, title_fontsize=10, frameon=False)
     fig.tight_layout(rect=(0, 0, 0.9, 1.0))
     return fig
@@ -931,7 +931,7 @@ def make_supp4(data: dict) -> plt.Figure:
     axa.axhline(0, color="red", linestyle=":", linewidth=2)
     axa.set_xlabel("Protocol")
     axa.set_ylabel("Learning Index (LI)")
-    axa.legend(title="NbCycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
+    axa.legend(title="Training cycles", loc="center left", bbox_to_anchor=(1.01, 0.5),
                fontsize=9, title_fontsize=10, frameon=False)
     apply_theme(axa)
 

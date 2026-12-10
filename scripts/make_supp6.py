@@ -47,7 +47,7 @@ NORMAL_PAPL, INHIB_PAPL, TEST_PAPL = 6.0, 5.5, 6.0
 
 # (title, papl_cs_plus, papl_cs_minus, papl_test)
 PANELS = [
-    ("a)  Two parallel and opposing learning traces", NORMAL_PAPL, NORMAL_PAPL, TEST_PAPL),
+    ("a)  Normal APL",                                NORMAL_PAPL, NORMAL_PAPL, TEST_PAPL),
     ("b)  APL inhibited during CS+ & CS−",            INHIB_PAPL,  INHIB_PAPL,  TEST_PAPL),
     ("c)  APL inhibited during CS+ only",             INHIB_PAPL,  NORMAL_PAPL, TEST_PAPL),
     ("d)  APL inhibited during CS− only",             NORMAL_PAPL, INHIB_PAPL,  TEST_PAPL),
@@ -100,7 +100,7 @@ def main():
 
     handles = [plt.Line2D([0], [0], color=palette[str(c)], lw=2.5, label=str(c))
                for c in range(1, CYCLES + 1)]
-    fig.legend(handles=handles, title="NbCycles", loc="center right",
+    fig.legend(handles=handles, title="Training cycles", loc="center right",
                fontsize=10, title_fontsize=11, frameon=False)
     fig.tight_layout(rect=(0, 0, 0.93, 1.0), h_pad=2.5, w_pad=2.0)
 

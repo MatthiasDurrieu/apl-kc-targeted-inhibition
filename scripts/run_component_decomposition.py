@@ -173,7 +173,7 @@ def main() -> None:
                             color=COLORS[label], label=label)
     ax_forest.axvline(0, color="red", ls=":", lw=1.6)
     ax_forest.set_yticks(np.arange(len(PARADIGMS))[::-1])
-    ax_forest.set_yticklabels([code for code, _ in PARADIGMS])
+    ax_forest.set_yticklabels([{"NF": "FND", "PF": "FPD"}.get(code, code) for code, _ in PARADIGMS])
     ax_forest.set_ylim(-0.6, len(PARADIGMS) - 0.4)
     ax_forest.set_xlabel("Mean Δ Learning Index,\ncycle 1 → cycle 5")
     ax_forest.set_title("Magnitude of each\ncomponent's contribution", fontsize=10)

@@ -81,7 +81,7 @@ def main():
                     color=palette[p], label=_XTICK.get(p, p))
         ax.axvline(USED_VALUE, color="grey", ls="--", lw=1.2)
         ax.axhline(0, color="red", lw=0.8, ls=":")
-        ax.annotate("5.5 (used in Fig S5)", xy=(USED_VALUE, 1.0), xycoords=("data", "axes fraction"),
+        ax.annotate("5.5 (used in Fig. S4)", xy=(USED_VALUE, 1.0), xycoords=("data", "axes fraction"),
                     xytext=(3, -3), textcoords="offset points",
                     fontsize=8, color="grey", va="top", ha="left")
         ax.set_title(title, fontsize=11, fontweight="bold")
@@ -89,13 +89,13 @@ def main():
         ax.spines["right"].set_visible(False)
     axes[0].set_ylabel("Learning Index (LI) at cycle 5")
     axes[0].legend(frameon=False, fontsize=9, loc="upper left")
-    fig.supxlabel("INHIB P_APL  --  1 = full removal, 6 = no inhibition", fontsize=10)
+    fig.supxlabel("APL activity during inhibition  (1 = full removal, 6 = normal, no inhibition)", fontsize=10)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
 
     out = Path("figures")
     for fmt in ("svg", "pdf", "png"):
         (out / fmt).mkdir(parents=True, exist_ok=True)
-        fig.savefig(out / fmt / f"supp7.{fmt}", dpi=200, bbox_inches="tight")
+        fig.savefig(out / fmt / f"supp7_cb.{fmt}", dpi=200, bbox_inches="tight")
     print("Saved -> figures/{svg,pdf,png}/supp7")
 
 

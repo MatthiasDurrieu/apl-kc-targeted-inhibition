@@ -215,6 +215,20 @@ def cb_rows(rows):
     return out
 
 
+# Readable names for the R/data column names in the "Model" column of Table S1
+# (display only; the fitted models are unchanged).
+_TERM_NAMES = {
+    "Genotype": "Genotype", "OdorsTest": "Odour pair", "OdTest": "Odour pair",
+    "Device": "Device", "Machine": "Device", "Exp": "Batch",
+    "NbCycle": "Cycles", "PhaseBloc": "Phase", "Cond": "Group",
+}
+
+
+def _latex_model(label):
+    return " + ".join(r"\,$\times$\,".join(_TERM_NAMES.get(t, t) for t in term.split("*"))
+                      for term in label.split(" + "))
+
+
 def emit_latex(rows=None, path="tables/table_s1_stats.tex"):
     rows = OUT if rows is None else rows
     Path("tables").mkdir(exist_ok=True)
@@ -240,16 +254,20 @@ def emit_latex(rows=None, path="tables/table_s1_stats.tex"):
     ]
     for r in rows:
         result = f"{r['stat']}, $p={_plx(r['p'])}$"
-        lines.append(f"{r['name']} & {r['hyp']} & \\texttt{{{r['model']}}} & "
-                     f"{r['test']} & {r['n']} & {result}\\\\")
+        lines.append(f"{r['name']} & {r['hyp']} & {_latex_model(r['model'])} & "
+                     f"{r['test'].replace('Cond$', 'Group$')} & {r['n']} & {result}\\\\")
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{Statistical analysis summary. For each experiment the covariate "
-              r"structure (conditioning device, experimental day, tested-odour pair) was "
+              r"structure (conditioning device, experimental batch, tested odour pair) was "
               r"selected by AICc among a candidate set, and the reported test follows the "
               r"biological question: a one-way comparison of genotypes where the question "
               r"is whether a manipulation abolishes performance, and a "
               r"condition\,$\times$\,factor interaction where it is whether a manipulation "
-              r"affects the change in performance. $n$ is the number of relative "
+              r"affects the change in performance. Model terms: Group, manipulated "
+              r"genotype vs.\ pooled controls; Cycles, 1 vs.\ 5 training cycles; Phase, "
+              r"APL silenced during CS+ vs.\ CS$-$ presentation; Odour pair, odour pair "
+              r"tested; Device, conditioning device; Batch, experimental batch (flies "
+              r"tested in the same session); $\times$, interaction. $n$ is the number of relative "
               r"performance indices entering the model. The full candidate-model AICc "
               r"tables, all Tukey HSD post-hoc comparisons, all one-sample $t$-tests "
               r"against chance, the planned contrasts and the standardized effect sizes "
