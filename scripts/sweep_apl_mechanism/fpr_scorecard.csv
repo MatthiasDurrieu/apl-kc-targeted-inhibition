@@ -1,0 +1,771 @@
+item,variant,grade,numbers,tile,definition
+1,A,pass,DC81 FND39 NP7 FPD95 PP85,"simple 81, FND 39
+FPD 95, PP 85",
+2,A,pass,NP 7->22,NP 7 → 22,
+3,A,pass,FND 39->50,FND 39 → 50,
+4,A,pass,DC81->89 FPD95->101 PP85->79,"simple 81→89, FPD 95→101
+PP 85→79",
+5D2,A,pass,drop% DC14 FND28 NP131 FPD5 PP-19; NPsil -7,"FND −28%, NP lost
+simple −14%, FPD −5%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,A,pass,"NP CS-sil -7, CS+sil 22 (int 22)","CS− silenced: NP −7
+CS+ silenced: NP 22","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,A,pass,"drop c1 13%, c5 28%","1 cycle −13%
+5 cycles −28%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,A,contradicts,drop% DC43 FND124 NP313 FPD27 PP9; NPsil -43,"FND −124%, NP lost
+simple −43%, FPD −27%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,A,contradicts,"NP CS-sil -7, CS+sil -2 (int 22)","CS− silenced: NP −7
+CS+ silenced: NP −2",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,A,contradicts,"drop c1 134%, c5 124%","1 cycle −134%
+5 cycles −124%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,A,pass,"KD FND 36->39, gain 2 vs 9","KD FND 36 → 39
+gain +2 vs +9 intact",
+9,A,pass,AB score -100->-65,AB score −100 → −65,
+10,A,pass,RL 5->38,LI 5 → 38,
+1,L,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,L,contradicts,NP -7->-7,NP −7 → −7,
+3,L,partial,FND 34->34,FND 34 → 34,
+4,L,pass,DC76->76 FPD92->92 PP95->95,"simple 76→76, FPD 92→92
+PP 95→95",
+5D2,L,partial,drop% DC0 FND0 NPnan FPD0 PP0; NPsil -7,"FND 0%, NP lost
+simple 0%, FPD 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,L,contradicts,"NP CS-sil -7, CS+sil -7 (int -7)","CS− silenced: NP −7
+CS+ silenced: NP −7","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,L,partial,"drop c1 0%, c5 0%","1 cycle 0%
+5 cycles 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,L,contradicts,drop% DC36 FND135 NPnan FPD24 PP26; NPsil -43,"FND −135%, NP lost
+simple −36%, FPD −24%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,L,contradicts,"NP CS-sil -7, CS+sil -43 (int -7)","CS− silenced: NP −7
+CS+ silenced: NP −43",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,L,contradicts,"drop c1 135%, c5 135%","1 cycle −135%
+5 cycles −135%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,L,partial,"KD FND 34->34, gain 0 vs 0 [inverted KD]","KD FND 34 → 34
+gain +0 vs +0 intact",
+9,L,partial,AB score -138->-138,AB score −138 → −138,
+10,L,partial,RL 16->16,LI 16 → 16,
+1,FPo-_0.1,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPo-_0.1,pass,NP -7->50,NP −7 → 50,
+3,FPo-_0.1,pass,FND 34->45,FND 34 → 45,
+4,FPo-_0.1,pass,DC76->91 FPD92->128 PP108->85,"simple 76→91, FPD 92→128
+PP 108→85",
+5D2,FPo-_0.1,pass,drop% DC14 FND27 NP121 FPD27 PP-9; NPsil -7,"FND −27%, NP lost
+simple −14%, FPD −27%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPo-_0.1,pass,"NP CS-sil -7, CS+sil 50 (int 50)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPo-_0.1,pass,"drop c1 0%, c5 27%","1 cycle 0%
+5 cycles −27%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPo-_0.1,contradicts,drop% DC46 FND134 NP201 FPD46 PP22; NPsil -43,"FND −134%, NP lost
+simple −46%, FPD −46%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPo-_0.1,pass,"NP CS-sil -7, CS+sil 50 (int 50)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPo-_0.1,contradicts,"drop c1 135%, c5 134%","1 cycle −135%
+5 cycles −134%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPo-_0.1,contradicts,"KD FND 18->0, gain -18 vs 12 [inverted KD]","KD FND 18 → 0
+gain −18 vs +12 intact",
+9,FPo-_0.1,pass,AB score -138->-5,AB score −138 → −5,
+10,FPo-_0.1,partial,RL -80->2,LI −80 → 2,
+1,FPr_0.05_0.05_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.05_G1_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.05_0.05_G1_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.05_G1_1.0,pass,DC76->72 FPD92->108 PP95->85,"simple 76→72, FPD 92→108
+PP 95→85",
+5D2,FPr_0.05_0.05_G1_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-11; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.05_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.05_G1_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.05_G1_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP19; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.05_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.05_G1_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.05_G1_1.0,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.05_G1_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.05_0.05_G1_1.0,pass,RL -60->27,LI −60 → 27,
+1,FPr_0.05_0.05_G1_0.67,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.05_G1_0.67,partial,NP -7->19,NP −7 → 19,
+3,FPr_0.05_0.05_G1_0.67,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.05_G1_0.67,pass,DC76->72 FPD92->108 PP95->84,"simple 76→72, FPD 92→108
+PP 95→84",
+5D2,FPr_0.05_0.05_G1_0.67,contradicts,drop% DC-1 FND-61 NP140 FPD10 PP-12; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.05_G1_0.67,pass,"NP CS-sil -26, CS+sil 30 (int 19)","CS− silenced: NP −26
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.05_G1_0.67,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.05_G1_0.67,contradicts,drop% DC37 FND200 NP359 FPD32 PP21; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.05_G1_0.67,pass,"NP CS-sil -26, CS+sil 30 (int 19)","CS− silenced: NP −26
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.05_G1_0.67,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.05_G1_0.67,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.05_G1_0.67,pass,AB score -138->-88,AB score −138 → −88,
+10,FPr_0.05_0.05_G1_0.67,pass,RL -62->65,LI −62 → 65,
+1,FPr_0.05_0.05_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.05_G2_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.05_0.05_G2_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.05_G2_1.0,pass,DC76->72 FPD92->108 PP95->85,"simple 76→72, FPD 92→108
+PP 95→85",
+5D2,FPr_0.05_0.05_G2_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-11; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.05_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.05_G2_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.05_G2_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP19; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.05_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.05_G2_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.05_G2_1.0,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.05_G2_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.05_0.05_G2_1.0,pass,RL -38->56,LI −38 → 56,
+1,FPr_0.05_0.05_G2_0.67,pass,DC76 FND34 NP-6 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.05_G2_0.67,pass,NP -6->44,NP −6 → 44,
+3,FPr_0.05_0.05_G2_0.67,pass,FND 34->64,FND 34 → 64,
+4,FPr_0.05_0.05_G2_0.67,pass,DC76->160 FPD92->227 PP95->145,"simple 76→160, FPD 92→227
+PP 95→145",
+5D2,FPr_0.05_0.05_G2_0.67,partial,drop% DC52 FND50 NP119 FPD54 PP35; NPsil -7,"FND −50%, NP lost
+simple −52%, FPD −54%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.05_G2_0.67,pass,"NP CS-sil -22, CS+sil 30 (int 44)","CS− silenced: NP −22
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.05_G2_0.67,pass,"drop c1 0%, c5 50%","1 cycle 0%
+5 cycles −50%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.05_G2_0.67,contradicts,drop% DC74 FND132 NP215 FPD64 PP51; NPsil -43,"FND −132%, NP lost
+simple −74%, FPD −64%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.05_G2_0.67,pass,"NP CS-sil -22, CS+sil 30 (int 44)","CS− silenced: NP −22
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.05_G2_0.67,contradicts,"drop c1 135%, c5 132%","1 cycle −135%
+5 cycles −132%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.05_G2_0.67,contradicts,"KD FND 34->0, gain -36 vs 32 [inverted KD]","KD FND 34 → 0
+gain −36 vs +32 intact",
+9,FPr_0.05_0.05_G2_0.67,pass,AB score -138->-138,AB score −138 → −138,
+10,FPr_0.05_0.05_G2_0.67,pass,RL -123->129,LI −123 → 129,
+1,FPr_0.05_0.1_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.1_G1_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.05_0.1_G1_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.1_G1_1.0,pass,DC76->72 FPD92->108 PP95->84,"simple 76→72, FPD 92→108
+PP 95→84",
+5D2,FPr_0.05_0.1_G1_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-12; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.1_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.1_G1_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.1_G1_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP20; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.1_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.1_G1_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.1_G1_1.0,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.1_G1_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.05_0.1_G1_1.0,pass,RL -60->80,LI −60 → 80,
+1,FPr_0.05_0.1_G1_0.67,pass,DC76 FND34 NP-6 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.1_G1_0.67,contradicts,NP -6->-7,NP −6 → −7,
+3,FPr_0.05_0.1_G1_0.67,partial,FND 34->34,FND 34 → 34,
+4,FPr_0.05_0.1_G1_0.67,pass,DC76->76 FPD92->92 PP95->110,"simple 76→76, FPD 92→92
+PP 95→110",
+5D2,FPr_0.05_0.1_G1_0.67,partial,drop% DC0 FND0 NPnan FPD0 PP13; NPsil -7,"FND 0%, NP lost
+simple 0%, FPD 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.1_G1_0.67,pass,"NP CS-sil -26, CS+sil 30 (int -7)","CS− silenced: NP −26
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.1_G1_0.67,partial,"drop c1 0%, c5 0%","1 cycle 0%
+5 cycles 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.1_G1_0.67,contradicts,drop% DC36 FND135 NPnan FPD24 PP37; NPsil -43,"FND −135%, NP lost
+simple −36%, FPD −24%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.1_G1_0.67,pass,"NP CS-sil -26, CS+sil 30 (int -7)","CS− silenced: NP −26
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.1_G1_0.67,contradicts,"drop c1 135%, c5 135%","1 cycle −135%
+5 cycles −135%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.1_G1_0.67,contradicts,"KD FND 34->0, gain -36 vs 0 [inverted KD]","KD FND 34 → 0
+gain −36 vs +0 intact",
+9,FPr_0.05_0.1_G1_0.67,contradicts,AB score -138->-142,AB score −138 → −142,
+10,FPr_0.05_0.1_G1_0.67,partial,RL -64->28,LI −64 → 28,
+1,FPr_0.05_0.1_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.1_G2_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.05_0.1_G2_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.1_G2_1.0,pass,DC76->72 FPD92->108 PP95->84,"simple 76→72, FPD 92→108
+PP 95→84",
+5D2,FPr_0.05_0.1_G2_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-12; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.1_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.1_G2_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.1_G2_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP20; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.1_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.1_G2_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.1_G2_1.0,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.1_G2_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.05_0.1_G2_1.0,pass,RL -38->59,LI −38 → 59,
+1,FPr_0.05_0.1_G2_0.67,pass,DC76 FND34 NP-4 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.1_G2_0.67,partial,NP -4->33,NP −4 → 33,
+3,FPr_0.05_0.1_G2_0.67,pass,FND 34->76,FND 34 → 76,
+4,FPr_0.05_0.1_G2_0.67,pass,DC76->162 FPD92->212 PP95->170,"simple 76→162, FPD 92→212
+PP 95→170",
+5D2,FPr_0.05_0.1_G2_0.67,partial,drop% DC53 FND61 NP116 FPD53 PP43; NPsil -7,"FND −61%, NP lost
+simple −53%, FPD −53%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.1_G2_0.67,pass,"NP CS-sil -45, CS+sil 30 (int 33)","CS− silenced: NP −45
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.1_G2_0.67,pass,"drop c1 0%, c5 61%","1 cycle 0%
+5 cycles −61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.1_G2_0.67,contradicts,drop% DC73 FND130 NP245 FPD64 PP58; NPsil -43,"FND −130%, NP lost
+simple −73%, FPD −64%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.1_G2_0.67,pass,"NP CS-sil -45, CS+sil 30 (int 33)","CS− silenced: NP −45
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.1_G2_0.67,contradicts,"drop c1 135%, c5 130%","1 cycle −135%
+5 cycles −130%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.1_G2_0.67,contradicts,"KD FND 34->0, gain -36 vs 46 [inverted KD]","KD FND 34 → 0
+gain −36 vs +46 intact",
+9,FPr_0.05_0.1_G2_0.67,contradicts,AB score -166->-302,AB score −166 → −302,
+10,FPr_0.05_0.1_G2_0.67,pass,RL -68->138,LI −68 → 138,
+1,FPr_0.05_0.2_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.2_G1_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.05_0.2_G1_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.2_G1_1.0,pass,DC76->72 FPD92->108 PP95->84,"simple 76→72, FPD 92→108
+PP 95→84",
+5D2,FPr_0.05_0.2_G1_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-11; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.2_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.2_G1_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.2_G1_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP22; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.2_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.2_G1_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.2_G1_1.0,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.2_G1_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.05_0.2_G1_1.0,pass,RL -62->68,LI −62 → 68,
+1,FPr_0.05_0.2_G1_0.67,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.2_G1_0.67,contradicts,NP -7->-26,NP −7 → −26,
+3,FPr_0.05_0.2_G1_0.67,contradicts,FND 34->10,FND 34 → 10,
+4,FPr_0.05_0.2_G1_0.67,partial,DC76->48 FPD92->46 PP95->92,"simple 76→48, FPD 92→46
+PP 95→92",
+5D2,FPr_0.05_0.2_G1_0.67,contradicts,drop% DC-52 FND-220 NPnan FPD-99 PP-4; NPsil -7,"FND +220%, NP lost
+simple +52%, FPD +99%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.2_G1_0.67,pass,"NP CS-sil -22, CS+sil 30 (int -26)","CS− silenced: NP −22
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.2_G1_0.67,contradicts,"drop c1 0%, c5 -220%","1 cycle 0%
+5 cycles +220%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.2_G1_0.67,contradicts,drop% DC-1 FND230 NPnan FPD-49 PP24; NPsil -43,"FND −230%, NP lost
+simple +1%, FPD +49%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.2_G1_0.67,pass,"NP CS-sil -22, CS+sil 30 (int -26)","CS− silenced: NP −22
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.2_G1_0.67,contradicts,"drop c1 135%, c5 230%","1 cycle −135%
+5 cycles −230%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.2_G1_0.67,contradicts,"KD FND 34->0, gain -36 vs -22 [inverted KD]","KD FND 34 → 0
+gain −36 vs −22 intact",
+9,FPr_0.05_0.2_G1_0.67,contradicts,AB score -142->-193,AB score −142 → −193,
+10,FPr_0.05_0.2_G1_0.67,partial,RL -64->4,LI −64 → 4,
+1,FPr_0.05_0.2_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.2_G2_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.05_0.2_G2_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.05_0.2_G2_1.0,pass,DC76->72 FPD92->108 PP95->84,"simple 76→72, FPD 92→108
+PP 95→84",
+5D2,FPr_0.05_0.2_G2_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-11; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.2_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.2_G2_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.2_G2_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP22; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.2_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.2_G2_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.2_G2_1.0,contradicts,"KD FND 34->0, gain -36 vs -11 [inverted KD]","KD FND 34 → 0
+gain −36 vs −11 intact",
+9,FPr_0.05_0.2_G2_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.05_0.2_G2_1.0,pass,RL -38->52,LI −38 → 52,
+1,FPr_0.05_0.2_G2_0.67,pass,DC76 FND34 NP-19 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.2_G2_0.67,contradicts,NP -19->-20,NP −19 → −20,
+3,FPr_0.05_0.2_G2_0.67,pass,FND 34->128,FND 34 → 128,
+4,FPr_0.05_0.2_G2_0.67,pass,DC76->260 FPD92->318 PP95->275,"simple 76→260, FPD 92→318
+PP 95→275",
+5D2,FPr_0.05_0.2_G2_0.67,partial,drop% DC70 FND73 NPnan FPD69 PP66; NPsil -7,"FND −73%, NP lost
+simple −70%, FPD −69%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.2_G2_0.67,pass,"NP CS-sil -36, CS+sil 30 (int -20)","CS− silenced: NP −36
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.2_G2_0.67,pass,"drop c1 0%, c5 73%","1 cycle 0%
+5 cycles −73%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.2_G2_0.67,contradicts,drop% DC84 FND112 NPnan FPD74 PP76; NPsil -43,"FND −112%, NP lost
+simple −84%, FPD −74%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.2_G2_0.67,pass,"NP CS-sil -36, CS+sil 30 (int -20)","CS− silenced: NP −36
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.2_G2_0.67,contradicts,"drop c1 135%, c5 112%","1 cycle −135%
+5 cycles −112%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.2_G2_0.67,contradicts,"KD FND 34->0, gain -36 vs 94 [inverted KD]","KD FND 34 → 0
+gain −36 vs +94 intact",
+9,FPr_0.05_0.2_G2_0.67,contradicts,AB score -260->-538,AB score −260 → −538,
+10,FPr_0.05_0.2_G2_0.67,pass,RL -109->169,LI −109 → 169,
+1,FPr_0.05_0.5_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.5_G1_1.0,contradicts,NP -7->-7,NP −7 → −7,
+3,FPr_0.05_0.5_G1_1.0,partial,FND 34->34,FND 34 → 34,
+4,FPr_0.05_0.5_G1_1.0,pass,DC76->76 FPD92->92 PP95->108,"simple 76→76, FPD 92→92
+PP 95→108",
+5D2,FPr_0.05_0.5_G1_1.0,partial,drop% DC0 FND0 NPnan FPD0 PP10; NPsil -7,"FND 0%, NP lost
+simple 0%, FPD 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.5_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int -7)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.5_G1_1.0,partial,"drop c1 0%, c5 0%","1 cycle 0%
+5 cycles 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.5_G1_1.0,contradicts,drop% DC36 FND135 NPnan FPD24 PP33; NPsil -43,"FND −135%, NP lost
+simple −36%, FPD −24%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.5_G1_1.0,pass,"NP CS-sil -7, CS+sil 30 (int -7)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.5_G1_1.0,contradicts,"drop c1 135%, c5 135%","1 cycle −135%
+5 cycles −135%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.5_G1_1.0,contradicts,"KD FND 34->0, gain -36 vs 0 [inverted KD]","KD FND 34 → 0
+gain −36 vs +0 intact",
+9,FPr_0.05_0.5_G1_1.0,partial,AB score -138->-138,AB score −138 → −138,
+10,FPr_0.05_0.5_G1_1.0,pass,RL -64->71,LI −64 → 71,
+1,FPr_0.05_0.5_G1_0.67,pass,DC48 FND10 NP-26 FPD46 PP49,"simple 48, FND 10
+FPD 46, PP 49",
+2,FPr_0.05_0.5_G1_0.67,contradicts,NP -26->-22,NP −26 → −22,
+3,FPr_0.05_0.5_G1_0.67,contradicts,FND 10->2,FND 10 → 2,
+4,FPr_0.05_0.5_G1_0.67,partial,DC48->25 FPD46->18 PP49->19,"simple 48→25, FPD 46→18
+PP 49→19",
+5D2,FPr_0.05_0.5_G1_0.67,contradicts,drop% DC-192 FND-1525 NPnan FPD-400 PP-408; NPsil -7,"FND +1525%, NP lost
+simple +192%, FPD +400%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.5_G1_0.67,pass,"NP CS-sil -12, CS+sil 30 (int -22)","CS− silenced: NP −12
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.5_G1_0.67,contradicts,"drop c1 -220%, c5 -1525%","1 cycle +220%
+5 cycles +1525%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.5_G1_0.67,contradicts,drop% DC-72 FND775 NPnan FPD-297 PP-277; NPsil -43,"FND −775%, NP lost
+simple +72%, FPD +297%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.5_G1_0.67,pass,"NP CS-sil -12, CS+sil 30 (int -22)","CS− silenced: NP −12
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.5_G1_0.67,contradicts,"drop c1 230%, c5 775%","1 cycle −230%
+5 cycles −775%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.5_G1_0.67,contradicts,"KD FND 34->0, gain -36 vs -8 [inverted KD]","KD FND 34 → 0
+gain −36 vs −8 intact",
+9,FPr_0.05_0.5_G1_0.67,contradicts,AB score -193->-214,AB score −193 → −214,
+10,FPr_0.05_0.5_G1_0.67,contradicts,RL -14->-15,LI −14 → −15,
+1,FPr_0.05_0.5_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP95,"simple 76, FND 34
+FPD 92, PP 95",
+2,FPr_0.05_0.5_G2_1.0,contradicts,NP -7->-7,NP −7 → −7,
+3,FPr_0.05_0.5_G2_1.0,partial,FND 34->34,FND 34 → 34,
+4,FPr_0.05_0.5_G2_1.0,pass,DC76->76 FPD92->92 PP95->108,"simple 76→76, FPD 92→92
+PP 95→108",
+5D2,FPr_0.05_0.5_G2_1.0,partial,drop% DC0 FND0 NPnan FPD0 PP10; NPsil -7,"FND 0%, NP lost
+simple 0%, FPD 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.5_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int -7)","CS− silenced: NP −7
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.5_G2_1.0,partial,"drop c1 0%, c5 0%","1 cycle 0%
+5 cycles 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.5_G2_1.0,contradicts,drop% DC36 FND135 NPnan FPD24 PP33; NPsil -43,"FND −135%, NP lost
+simple −36%, FPD −24%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.5_G2_1.0,pass,"NP CS-sil -7, CS+sil 30 (int -7)","CS− silenced: NP −7
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.5_G2_1.0,contradicts,"drop c1 135%, c5 135%","1 cycle −135%
+5 cycles −135%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.5_G2_1.0,contradicts,"KD FND 34->0, gain -36 vs 0 [inverted KD]","KD FND 34 → 0
+gain −36 vs +0 intact",
+9,FPr_0.05_0.5_G2_1.0,partial,AB score -138->-138,AB score −138 → −138,
+10,FPr_0.05_0.5_G2_1.0,partial,RL 12->18,LI 12 → 18,
+1,FPr_0.05_0.5_G2_0.67,pass,DC48 FND10 NP-32 FPD46 PP49,"simple 48, FND 10
+FPD 46, PP 49",
+2,FPr_0.05_0.5_G2_0.67,partial,NP -32->9,NP −32 → 9,
+3,FPr_0.05_0.5_G2_0.67,pass,FND 10->160,FND 10 → 160,
+4,FPr_0.05_0.5_G2_0.67,pass,DC48->346 FPD46->388 PP49->290,"simple 48→346, FPD 46→388
+PP 49→290",
+5D2,FPr_0.05_0.5_G2_0.67,partial,drop% DC79 FND81 NP57 FPD75 PP65; NPsil -7,"FND −81%, NP lost
+simple −79%, FPD −75%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.05_0.5_G2_0.67,pass,"NP CS-sil -68, CS+sil 30 (int 9)","CS− silenced: NP −68
+CS+ silenced: NP 30","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.05_0.5_G2_0.67,pass,"drop c1 -220%, c5 81%","1 cycle +220%
+5 cycles −81%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.05_0.5_G2_0.67,contradicts,drop% DC86 FND113 NP443 FPD82 PP73; NPsil -43,"FND −113%, NP lost
+simple −86%, FPD −82%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.05_0.5_G2_0.67,pass,"NP CS-sil -68, CS+sil 30 (int 9)","CS− silenced: NP −68
+CS+ silenced: NP 30",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.05_0.5_G2_0.67,contradicts,"drop c1 230%, c5 113%","1 cycle −230%
+5 cycles −113%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.05_0.5_G2_0.67,contradicts,"KD FND 34->0, gain -36 vs 150 [inverted KD]","KD FND 34 → 0
+gain −36 vs +150 intact",
+9,FPr_0.05_0.5_G2_0.67,contradicts,AB score -316->-618,AB score −316 → −618,
+10,FPr_0.05_0.5_G2_0.67,pass,RL -16->211,LI −16 → 211,
+1,FPr_0.1_0.05_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.05_G1_1.0,pass,NP -7->47,NP −7 → 47,
+3,FPr_0.1_0.05_G1_1.0,pass,FND 34->45,FND 34 → 45,
+4,FPr_0.1_0.05_G1_1.0,pass,DC76->91 FPD92->128 PP108->85,"simple 76→91, FPD 92→128
+PP 108→85",
+5D2,FPr_0.1_0.05_G1_1.0,pass,drop% DC14 FND27 NP117 FPD27 PP-11; NPsil -7,"FND −27%, NP lost
+simple −14%, FPD −27%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.05_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 47)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.05_G1_1.0,pass,"drop c1 0%, c5 27%","1 cycle 0%
+5 cycles −27%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.05_G1_1.0,contradicts,drop% DC46 FND134 NP207 FPD46 PP21; NPsil -43,"FND −134%, NP lost
+simple −46%, FPD −46%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.05_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 47)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.05_G1_1.0,contradicts,"drop c1 135%, c5 134%","1 cycle −135%
+5 cycles −134%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.05_G1_1.0,contradicts,"KD FND 18->7, gain -10 vs 12","KD FND 18 → 7
+gain −10 vs +12 intact",
+9,FPr_0.1_0.05_G1_1.0,pass,AB score -138->-12,AB score −138 → −12,
+10,FPr_0.1_0.05_G1_1.0,pass,RL -67->26,LI −67 → 26,
+1,FPr_0.1_0.05_G1_0.67,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.05_G1_0.67,pass,NP -7->41,NP −7 → 41,
+3,FPr_0.1_0.05_G1_0.67,pass,FND 34->38,FND 34 → 38,
+4,FPr_0.1_0.05_G1_0.67,pass,DC76->85 FPD92->124 PP108->85,"simple 76→85, FPD 92→124
+PP 108→85",
+5D2,FPr_0.1_0.05_G1_0.67,pass,drop% DC12 FND18 NP117 FPD24 PP-10; NPsil -7,"FND −18%, NP lost
+simple −12%, FPD −24%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.05_G1_0.67,pass,"NP CS-sil -26, CS+sil 50 (int 41)","CS− silenced: NP −26
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.05_G1_0.67,pass,"drop c1 0%, c5 18%","1 cycle 0%
+5 cycles −18%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.05_G1_0.67,contradicts,drop% DC45 FND144 NP219 FPD43 PP21; NPsil -43,"FND −144%, NP lost
+simple −45%, FPD −43%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.05_G1_0.67,pass,"NP CS-sil -26, CS+sil 50 (int 41)","CS− silenced: NP −26
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.05_G1_0.67,contradicts,"drop c1 135%, c5 144%","1 cycle −135%
+5 cycles −144%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.05_G1_0.67,contradicts,"KD FND 18->0, gain -18 vs 7 [inverted KD]","KD FND 18 → 0
+gain −18 vs +7 intact",
+9,FPr_0.1_0.05_G1_0.67,pass,AB score -138->-26,AB score −138 → −26,
+10,FPr_0.1_0.05_G1_0.67,pass,RL -74->98,LI −74 → 98,
+1,FPr_0.1_0.05_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.05_G2_1.0,pass,NP -7->46,NP −7 → 46,
+3,FPr_0.1_0.05_G2_1.0,pass,FND 34->45,FND 34 → 45,
+4,FPr_0.1_0.05_G2_1.0,pass,DC76->91 FPD92->128 PP108->85,"simple 76→91, FPD 92→128
+PP 108→85",
+5D2,FPr_0.1_0.05_G2_1.0,pass,drop% DC14 FND27 NP114 FPD27 PP-11; NPsil -7,"FND −27%, NP lost
+simple −14%, FPD −27%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.05_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 46)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.05_G2_1.0,pass,"drop c1 0%, c5 27%","1 cycle 0%
+5 cycles −27%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.05_G2_1.0,contradicts,drop% DC46 FND134 NP210 FPD46 PP21; NPsil -43,"FND −134%, NP lost
+simple −46%, FPD −46%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.05_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 46)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.05_G2_1.0,contradicts,"drop c1 135%, c5 134%","1 cycle −135%
+5 cycles −134%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.05_G2_1.0,contradicts,"KD FND 18->0, gain -18 vs 12 [inverted KD]","KD FND 18 → 0
+gain −18 vs +12 intact",
+9,FPr_0.1_0.05_G2_1.0,pass,AB score -138->-14,AB score −138 → −14,
+10,FPr_0.1_0.05_G2_1.0,pass,RL -67->44,LI −67 → 44,
+1,FPr_0.1_0.05_G2_0.67,pass,DC76 FND34 NP-6 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.05_G2_0.67,pass,NP -6->81,NP −6 → 81,
+3,FPr_0.1_0.05_G2_0.67,pass,FND 34->81,FND 34 → 81,
+4,FPr_0.1_0.05_G2_0.67,pass,DC76->176 FPD92->246 PP108->144,"simple 76→176, FPD 92→246
+PP 108→144",
+5D2,FPr_0.1_0.05_G2_0.67,partial,drop% DC57 FND62 NP114 FPD57 PP35; NPsil -7,"FND −62%, NP lost
+simple −57%, FPD −57%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.05_G2_0.67,pass,"NP CS-sil -22, CS+sil 50 (int 81)","CS− silenced: NP −22
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.05_G2_0.67,pass,"drop c1 0%, c5 62%","1 cycle 0%
+5 cycles −62%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.05_G2_0.67,contradicts,drop% DC74 FND125 NP163 FPD67 PP51; NPsil -43,"FND −125%, NP lost
+simple −74%, FPD −67%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.05_G2_0.67,pass,"NP CS-sil -22, CS+sil 50 (int 81)","CS− silenced: NP −22
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.05_G2_0.67,contradicts,"drop c1 135%, c5 125%","1 cycle −135%
+5 cycles −125%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.05_G2_0.67,contradicts,"KD FND 18->0, gain -18 vs 50 [inverted KD]","KD FND 18 → 0
+gain −18 vs +50 intact",
+9,FPr_0.1_0.05_G2_0.67,pass,AB score -138->-36,AB score −138 → −36,
+10,FPr_0.1_0.05_G2_0.67,pass,RL -72->183,LI −72 → 183,
+1,FPr_0.1_0.1_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.1_G1_1.0,pass,NP -7->46,NP −7 → 46,
+3,FPr_0.1_0.1_G1_1.0,pass,FND 34->38,FND 34 → 38,
+4,FPr_0.1_0.1_G1_1.0,pass,DC76->85 FPD92->124 PP108->85,"simple 76→85, FPD 92→124
+PP 108→85",
+5D2,FPr_0.1_0.1_G1_1.0,pass,drop% DC12 FND18 NP114 FPD24 PP-10; NPsil -7,"FND −18%, NP lost
+simple −12%, FPD −24%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.1_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 46)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.1_G1_1.0,pass,"drop c1 0%, c5 18%","1 cycle 0%
+5 cycles −18%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.1_G1_1.0,contradicts,drop% DC45 FND144 NP210 FPD43 PP21; NPsil -43,"FND −144%, NP lost
+simple −45%, FPD −43%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.1_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 46)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.1_G1_1.0,contradicts,"drop c1 135%, c5 144%","1 cycle −135%
+5 cycles −144%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.1_G1_1.0,contradicts,"KD FND 18->0, gain -18 vs 7 [inverted KD]","KD FND 18 → 0
+gain −18 vs +7 intact",
+9,FPr_0.1_0.1_G1_1.0,pass,AB score -138->-14,AB score −138 → −14,
+10,FPr_0.1_0.1_G1_1.0,pass,RL -81->45,LI −81 → 45,
+1,FPr_0.1_0.1_G1_0.67,pass,DC76 FND34 NP-6 FPD92 PP104,"simple 76, FND 34
+FPD 92, PP 104",
+2,FPr_0.1_0.1_G1_0.67,pass,NP -6->30,NP −6 → 30,
+3,FPr_0.1_0.1_G1_0.67,partial,FND 34->29,FND 34 → 29,
+4,FPr_0.1_0.1_G1_0.67,pass,DC76->78 FPD92->120 PP104->81,"simple 76→78, FPD 92→120
+PP 104→81",
+5D2,FPr_0.1_0.1_G1_0.67,partial,drop% DC6 FND-5 NP125 FPD18 PP-14; NPsil -7,"FND +5%, NP lost
+simple −6%, FPD −18%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.1_G1_0.67,pass,"NP CS-sil -26, CS+sil 50 (int 30)","CS− silenced: NP −26
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.1_G1_0.67,partial,"drop c1 0%, c5 -5%","1 cycle 0%
+5 cycles +5%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.1_G1_0.67,contradicts,drop% DC41 FND155 NP266 FPD40 PP18; NPsil -43,"FND −155%, NP lost
+simple −41%, FPD −40%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.1_G1_0.67,pass,"NP CS-sil -26, CS+sil 50 (int 30)","CS− silenced: NP −26
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.1_G1_0.67,contradicts,"drop c1 135%, c5 155%","1 cycle −135%
+5 cycles −155%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.1_G1_0.67,contradicts,"KD FND 18->0, gain -18 vs -2 [inverted KD]","KD FND 18 → 0
+gain −18 vs −2 intact",
+9,FPr_0.1_0.1_G1_0.67,pass,AB score -138->-50,AB score −138 → −50,
+10,FPr_0.1_0.1_G1_0.67,pass,RL -48->96,LI −48 → 96,
+1,FPr_0.1_0.1_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.1_G2_1.0,pass,NP -7->46,NP −7 → 46,
+3,FPr_0.1_0.1_G2_1.0,pass,FND 34->38,FND 34 → 38,
+4,FPr_0.1_0.1_G2_1.0,pass,DC76->85 FPD92->124 PP108->85,"simple 76→85, FPD 92→124
+PP 108→85",
+5D2,FPr_0.1_0.1_G2_1.0,pass,drop% DC12 FND18 NP114 FPD24 PP-10; NPsil -7,"FND −18%, NP lost
+simple −12%, FPD −24%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.1_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 46)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.1_G2_1.0,pass,"drop c1 0%, c5 18%","1 cycle 0%
+5 cycles −18%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.1_G2_1.0,contradicts,drop% DC45 FND144 NP210 FPD43 PP21; NPsil -43,"FND −144%, NP lost
+simple −45%, FPD −43%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.1_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 46)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.1_G2_1.0,contradicts,"drop c1 135%, c5 144%","1 cycle −135%
+5 cycles −144%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.1_G2_1.0,contradicts,"KD FND 18->0, gain -18 vs 7 [inverted KD]","KD FND 18 → 0
+gain −18 vs +7 intact",
+9,FPr_0.1_0.1_G2_1.0,pass,AB score -138->-14,AB score −138 → −14,
+10,FPr_0.1_0.1_G2_1.0,pass,RL -77->94,LI −77 → 94,
+1,FPr_0.1_0.1_G2_0.67,pass,DC76 FND34 NP-4 FPD92 PP104,"simple 76, FND 34
+FPD 92, PP 104",
+2,FPr_0.1_0.1_G2_0.67,pass,NP -4->95,NP −4 → 95,
+3,FPr_0.1_0.1_G2_0.67,pass,FND 34->75,FND 34 → 75,
+4,FPr_0.1_0.1_G2_0.67,pass,DC76->167 FPD92->240 PP104->143,"simple 76→167, FPD 92→240
+PP 104→143",
+5D2,FPr_0.1_0.1_G2_0.67,partial,drop% DC56 FND59 NP115 FPD57 PP34; NPsil -7,"FND −59%, NP lost
+simple −56%, FPD −57%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.1_G2_0.67,pass,"NP CS-sil -45, CS+sil 50 (int 95)","CS− silenced: NP −45
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.1_G2_0.67,pass,"drop c1 0%, c5 59%","1 cycle 0%
+5 cycles −59%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.1_G2_0.67,contradicts,drop% DC73 FND123 NP156 FPD65 PP51; NPsil -43,"FND −123%, NP lost
+simple −73%, FPD −65%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.1_G2_0.67,pass,"NP CS-sil -45, CS+sil 50 (int 95)","CS− silenced: NP −45
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.1_G2_0.67,contradicts,"drop c1 135%, c5 123%","1 cycle −135%
+5 cycles −123%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.1_G2_0.67,contradicts,"KD FND 18->0, gain -18 vs 44 [inverted KD]","KD FND 18 → 0
+gain −18 vs +44 intact",
+9,FPr_0.1_0.1_G2_0.67,pass,AB score -166->-82,AB score −166 → −82,
+10,FPr_0.1_0.1_G2_0.67,pass,RL -137->277,LI −137 → 277,
+1,FPr_0.1_0.2_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.2_G1_1.0,pass,NP -7->39,NP −7 → 39,
+3,FPr_0.1_0.2_G1_1.0,pass,FND 34->38,FND 34 → 38,
+4,FPr_0.1_0.2_G1_1.0,pass,DC76->85 FPD92->124 PP108->84,"simple 76→85, FPD 92→124
+PP 108→84",
+5D2,FPr_0.1_0.2_G1_1.0,pass,drop% DC12 FND18 NP120 FPD24 PP-10; NPsil -7,"FND −18%, NP lost
+simple −12%, FPD −24%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.2_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 39)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.2_G1_1.0,pass,"drop c1 0%, c5 18%","1 cycle 0%
+5 cycles −18%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.2_G1_1.0,contradicts,drop% DC45 FND144 NP228 FPD43 PP21; NPsil -43,"FND −144%, NP lost
+simple −45%, FPD −43%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.2_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 39)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.2_G1_1.0,contradicts,"drop c1 135%, c5 144%","1 cycle −135%
+5 cycles −144%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.2_G1_1.0,contradicts,"KD FND 18->0, gain -18 vs 7 [inverted KD]","KD FND 18 → 0
+gain −18 vs +7 intact",
+9,FPr_0.1_0.2_G1_1.0,pass,AB score -138->-26,AB score −138 → −26,
+10,FPr_0.1_0.2_G1_1.0,pass,RL -63->96,LI −63 → 96,
+1,FPr_0.1_0.2_G1_0.67,pass,DC76 FND34 NP-7 FPD92 PP104,"simple 76, FND 34
+FPD 92, PP 104",
+2,FPr_0.1_0.2_G1_0.67,contradicts,NP -7->-7,NP −7 → −7,
+3,FPr_0.1_0.2_G1_0.67,partial,FND 34->34,FND 34 → 34,
+4,FPr_0.1_0.2_G1_0.67,pass,DC76->76 FPD92->92 PP104->108,"simple 76→76, FPD 92→92
+PP 104→108",
+5D2,FPr_0.1_0.2_G1_0.67,partial,drop% DC0 FND0 NPnan FPD0 PP11; NPsil -7,"FND 0%, NP lost
+simple 0%, FPD 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.2_G1_0.67,pass,"NP CS-sil -22, CS+sil 50 (int -7)","CS− silenced: NP −22
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.2_G1_0.67,partial,"drop c1 0%, c5 0%","1 cycle 0%
+5 cycles 0%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.2_G1_0.67,contradicts,drop% DC36 FND135 NPnan FPD24 PP35; NPsil -43,"FND −135%, NP lost
+simple −36%, FPD −24%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.2_G1_0.67,pass,"NP CS-sil -22, CS+sil 50 (int -7)","CS− silenced: NP −22
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.2_G1_0.67,contradicts,"drop c1 135%, c5 135%","1 cycle −135%
+5 cycles −135%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.2_G1_0.67,contradicts,"KD FND 18->0, gain -18 vs 0 [inverted KD]","KD FND 18 → 0
+gain −18 vs +0 intact",
+9,FPr_0.1_0.2_G1_0.67,partial,AB score -142->-142,AB score −142 → −142,
+10,FPr_0.1_0.2_G1_0.67,pass,RL -54->72,LI −54 → 72,
+1,FPr_0.1_0.2_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.2_G2_1.0,pass,NP -7->30,NP −7 → 30,
+3,FPr_0.1_0.2_G2_1.0,pass,FND 34->38,FND 34 → 38,
+4,FPr_0.1_0.2_G2_1.0,pass,DC76->85 FPD92->124 PP108->84,"simple 76→85, FPD 92→124
+PP 108→84",
+5D2,FPr_0.1_0.2_G2_1.0,pass,drop% DC12 FND18 NP123 FPD24 PP-10; NPsil -7,"FND −18%, NP lost
+simple −12%, FPD −24%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.2_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 30)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.2_G2_1.0,pass,"drop c1 0%, c5 18%","1 cycle 0%
+5 cycles −18%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.2_G2_1.0,contradicts,drop% DC45 FND144 NP257 FPD43 PP21; NPsil -43,"FND −144%, NP lost
+simple −45%, FPD −43%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.2_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 30)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.2_G2_1.0,contradicts,"drop c1 135%, c5 144%","1 cycle −135%
+5 cycles −144%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.2_G2_1.0,contradicts,"KD FND 18->0, gain -18 vs 7 [inverted KD]","KD FND 18 → 0
+gain −18 vs +7 intact",
+9,FPr_0.1_0.2_G2_1.0,pass,AB score -138->-36,AB score −138 → −36,
+10,FPr_0.1_0.2_G2_1.0,pass,RL -60->94,LI −60 → 94,
+1,FPr_0.1_0.2_G2_0.67,pass,DC76 FND34 NP-19 FPD92 PP104,"simple 76, FND 34
+FPD 92, PP 104",
+2,FPr_0.1_0.2_G2_0.67,pass,NP -19->56,NP −19 → 56,
+3,FPr_0.1_0.2_G2_0.67,pass,FND 34->150,FND 34 → 150,
+4,FPr_0.1_0.2_G2_0.67,pass,DC76->287 FPD92->372 PP104->246,"simple 76→287, FPD 92→372
+PP 104→246",
+5D2,FPr_0.1_0.2_G2_0.67,partial,drop% DC74 FND76 NP114 FPD72 PP61; NPsil -7,"FND −76%, NP lost
+simple −74%, FPD −72%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.2_G2_0.67,pass,"NP CS-sil -36, CS+sil 50 (int 56)","CS− silenced: NP −36
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.2_G2_0.67,pass,"drop c1 0%, c5 76%","1 cycle 0%
+5 cycles −76%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.2_G2_0.67,contradicts,drop% DC85 FND111 NP189 FPD79 PP69; NPsil -43,"FND −111%, NP lost
+simple −85%, FPD −79%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.2_G2_0.67,pass,"NP CS-sil -36, CS+sil 50 (int 56)","CS− silenced: NP −36
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.2_G2_0.67,contradicts,"drop c1 135%, c5 111%","1 cycle −135%
+5 cycles −111%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.2_G2_0.67,contradicts,"KD FND 18->0, gain -18 vs 114 [inverted KD]","KD FND 18 → 0
+gain −18 vs +114 intact",
+9,FPr_0.1_0.2_G2_0.67,contradicts,AB score -260->-302,AB score −260 → −302,
+10,FPr_0.1_0.2_G2_0.67,pass,RL -162->256,LI −162 → 256,
+1,FPr_0.1_0.5_G1_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.5_G1_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.1_0.5_G1_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.1_0.5_G1_1.0,pass,DC76->72 FPD92->108 PP108->84,"simple 76→72, FPD 92→108
+PP 108→84",
+5D2,FPr_0.1_0.5_G1_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-11; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.5_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.5_G1_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.5_G1_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP21; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.5_G1_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.5_G1_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.5_G1_1.0,contradicts,"KD FND 18->0, gain -18 vs -11 [inverted KD]","KD FND 18 → 0
+gain −18 vs −11 intact",
+9,FPr_0.1_0.5_G1_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.1_0.5_G1_1.0,pass,RL -71->79,LI −71 → 79,
+1,FPr_0.1_0.5_G1_0.67,pass,DC48 FND10 NP-26 FPD46 PP82,"simple 48, FND 10
+FPD 46, PP 82",
+2,FPr_0.1_0.5_G1_0.67,contradicts,NP -26->-22,NP −26 → −22,
+3,FPr_0.1_0.5_G1_0.67,contradicts,FND 10->2,FND 10 → 2,
+4,FPr_0.1_0.5_G1_0.67,partial,DC48->25 FPD46->18 PP82->78,"simple 48→25, FPD 46→18
+PP 82→78",
+5D2,FPr_0.1_0.5_G1_0.67,contradicts,drop% DC-192 FND-1525 NPnan FPD-400 PP-19; NPsil -7,"FND +1525%, NP lost
+simple +192%, FPD +400%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.5_G1_0.67,pass,"NP CS-sil -12, CS+sil 50 (int -22)","CS− silenced: NP −12
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.5_G1_0.67,contradicts,"drop c1 -220%, c5 -1525%","1 cycle +220%
+5 cycles +1525%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.5_G1_0.67,contradicts,drop% DC-72 FND775 NPnan FPD-297 PP10; NPsil -43,"FND −775%, NP lost
+simple +72%, FPD +297%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.5_G1_0.67,pass,"NP CS-sil -12, CS+sil 50 (int -22)","CS− silenced: NP −12
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.5_G1_0.67,contradicts,"drop c1 230%, c5 775%","1 cycle −230%
+5 cycles −775%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.5_G1_0.67,contradicts,"KD FND 18->0, gain -18 vs -8 [inverted KD]","KD FND 18 → 0
+gain −18 vs −8 intact",
+9,FPr_0.1_0.5_G1_0.67,contradicts,AB score -193->-214,AB score −193 → −214,
+10,FPr_0.1_0.5_G1_0.67,partial,RL -48->10,LI −48 → 10,
+1,FPr_0.1_0.5_G2_1.0,pass,DC76 FND34 NP-7 FPD92 PP108,"simple 76, FND 34
+FPD 92, PP 108",
+2,FPr_0.1_0.5_G2_1.0,partial,NP -7->8,NP −7 → 8,
+3,FPr_0.1_0.5_G2_1.0,contradicts,FND 34->18,FND 34 → 18,
+4,FPr_0.1_0.5_G2_1.0,pass,DC76->72 FPD92->108 PP108->84,"simple 76→72, FPD 92→108
+PP 108→84",
+5D2,FPr_0.1_0.5_G2_1.0,contradicts,drop% DC-1 FND-61 NP175 FPD10 PP-11; NPsil -7,"FND +61%, NP lost
+simple +1%, FPD −10%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.5_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.5_G2_1.0,contradicts,"drop c1 0%, c5 -61%","1 cycle 0%
+5 cycles +61%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.5_G2_1.0,contradicts,drop% DC37 FND200 NP666 FPD32 PP21; NPsil -43,"FND −200%, NP lost
+simple −37%, FPD −32%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.5_G2_1.0,pass,"NP CS-sil -7, CS+sil 50 (int 8)","CS− silenced: NP −7
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.5_G2_1.0,contradicts,"drop c1 135%, c5 200%","1 cycle −135%
+5 cycles −200%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.5_G2_1.0,contradicts,"KD FND 18->0, gain -18 vs -11 [inverted KD]","KD FND 18 → 0
+gain −18 vs −11 intact",
+9,FPr_0.1_0.5_G2_1.0,pass,AB score -138->-76,AB score −138 → −76,
+10,FPr_0.1_0.5_G2_1.0,pass,RL -38->52,LI −38 → 52,
+1,FPr_0.1_0.5_G2_0.67,pass,DC48 FND10 NP-32 FPD46 PP82,"simple 48, FND 10
+FPD 46, PP 82",
+2,FPr_0.1_0.5_G2_0.67,partial,NP -32->49,NP −32 → 49,
+3,FPr_0.1_0.5_G2_0.67,pass,FND 10->160,FND 10 → 160,
+4,FPr_0.1_0.5_G2_0.67,pass,DC48->346 FPD46->388 PP82->354,"simple 48→346, FPD 46→388
+PP 82→354",
+5D2,FPr_0.1_0.5_G2_0.67,partial,drop% DC79 FND81 NP113 FPD75 PP75; NPsil -7,"FND −81%, NP lost
+simple −79%, FPD −75%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+6D2,FPr_0.1_0.5_G2_0.67,pass,"NP CS-sil -68, CS+sil 50 (int 49)","CS− silenced: NP −68
+CS+ silenced: NP 50","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+7D2,FPr_0.1_0.5_G2_0.67,pass,"drop c1 -220%, c5 81%","1 cycle +220%
+5 cycles −81%","canonical: plasticity off, P_APL = 6 (STAR Methods)"
+5D1,FPr_0.1_0.5_G2_0.67,contradicts,drop% DC86 FND113 NP182 FPD82 PP82; NPsil -43,"FND −113%, NP lost
+simple −86%, FPD −82%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+6D1,FPr_0.1_0.5_G2_0.67,pass,"NP CS-sil -68, CS+sil 50 (int 49)","CS− silenced: NP −68
+CS+ silenced: NP 50",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+7D1,FPr_0.1_0.5_G2_0.67,contradicts,"drop c1 230%, c5 113%","1 cycle −230%
+5 cycles −113%",sensitivity only: plasticity off + P_APL 5.5 (NOT paper-consistent)
+8,FPr_0.1_0.5_G2_0.67,contradicts,"KD FND 18->0, gain -18 vs 150 [inverted KD]","KD FND 18 → 0
+gain −18 vs +150 intact",
+9,FPr_0.1_0.5_G2_0.67,contradicts,AB score -316->-560,AB score −316 → −560,
+10,FPr_0.1_0.5_G2_0.67,pass,RL -16->220,LI −16 → 220,

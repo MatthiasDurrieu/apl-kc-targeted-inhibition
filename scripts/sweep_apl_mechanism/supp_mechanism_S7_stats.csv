@@ -1,0 +1,87 @@
+panel,model,comparison,cycle,n,median,q1,solved_q1,median_1,median_2,q1_1,q1_2,q3_1,q3_2,drop_frac,test,mean,q3
+a,KC gain modulation,LI DC,1.0,100,80.94200000000001,60.99750000000002,True,,,,,,,,,,
+a,KC gain modulation,LI DC,2.0,100,82.85257200000001,65.04827279999999,True,,,,,,,,,,
+a,KC gain modulation,LI DC,3.0,100,85.17912468081602,67.82421284100802,True,,,,,,,,,,
+a,KC gain modulation,LI DC,4.0,100,87.42358338082329,70.51320682896696,True,,,,,,,,,,
+a,KC gain modulation,LI DC,5.0,100,88.74380601416081,72.22643129369675,True,,,,,,,,,,
+a,KC gain modulation,LI FND,1.0,100,38.846000000000004,27.657000000000004,True,,,,,,,,,,
+a,KC gain modulation,LI FND,2.0,100,43.7682964,31.322595600000007,True,,,,,,,,,,
+a,KC gain modulation,LI FND,3.0,100,46.47851070083999,34.855939858549604,True,,,,,,,,,,
+a,KC gain modulation,LI FND,4.0,100,48.49317483582679,37.38159135380995,True,,,,,,,,,,
+a,KC gain modulation,LI FND,5.0,100,50.10508821428036,39.95602957127109,True,,,,,,,,,,
+a,KC gain modulation,LI NP,1.0,100,6.502999999999972,-6.310499999999999,False,,,,,,,,,,
+a,KC gain modulation,LI NP,2.0,100,11.671981800000012,-0.849326199999993,False,,,,,,,,,,
+a,KC gain modulation,LI NP,3.0,100,15.622234452931998,3.8794550078912042,True,,,,,,,,,,
+a,KC gain modulation,LI NP,4.0,100,18.90491390809435,7.740057803230737,True,,,,,,,,,,
+a,KC gain modulation,LI NP,5.0,100,21.618142288168066,11.041463708589491,True,,,,,,,,,,
+a,KC gain modulation,LI FPD,1.0,100,95.17299999999997,70.099,True,,,,,,,,,,
+a,KC gain modulation,LI FPD,2.0,100,97.26584239999997,71.81080700000001,True,,,,,,,,,,
+a,KC gain modulation,LI FPD,3.0,100,98.82600125654722,72.93986933039602,True,,,,,,,,,,
+a,KC gain modulation,LI FPD,4.0,100,100.28667552554073,73.74129503778781,True,,,,,,,,,,
+a,KC gain modulation,LI FPD,5.0,100,101.34088047769387,74.30240412522416,True,,,,,,,,,,
+a,KC gain modulation,LI PP,1.0,100,84.946458,61.0235308,True,,,,,,,,,,
+a,KC gain modulation,LI PP,2.0,100,83.53203347501744,60.46486379013256,True,,,,,,,,,,
+a,KC gain modulation,LI PP,3.0,100,82.14008782890073,59.42527453109341,True,,,,,,,,,,
+a,KC gain modulation,LI PP,4.0,100,80.79044354606222,58.42623125782343,True,,,,,,,,,,
+a,KC gain modulation,LI PP,5.0,100,79.1715684630316,57.5186507942901,True,,,,,,,,,,
+a,KC gain modulation,LI Reversal,1.0,100,4.677001814152227,-34.13138864239179,False,,,,,,,,,,
+a,KC gain modulation,LI Reversal,2.0,100,17.071193421366466,-14.227741031570401,False,,,,,,,,,,
+a,KC gain modulation,LI Reversal,3.0,100,25.86892581419289,-0.20413006735545908,False,,,,,,,,,,
+a,KC gain modulation,LI Reversal,4.0,100,32.18804424549627,12.172297861039503,True,,,,,,,,,,
+a,KC gain modulation,LI Reversal,5.0,100,37.54367210510101,20.755298316323312,True,,,,,,,,,,
+a,KC firing probability modulation,LI DC,1.0,100,75.5,54.0,True,,,,,,,,,,
+a,KC firing probability modulation,LI DC,2.0,100,72.5,43.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI DC,3.0,100,78.0,53.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI DC,4.0,100,85.0,62.25,True,,,,,,,,,,
+a,KC firing probability modulation,LI DC,5.0,100,91.0,66.0,True,,,,,,,,,,
+a,KC firing probability modulation,LI FND,1.0,100,34.0,20.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI FND,2.0,100,18.0,0.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI FND,3.0,100,29.0,9.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI FND,4.0,100,38.5,23.0,True,,,,,,,,,,
+a,KC firing probability modulation,LI FND,5.0,100,45.0,28.0,True,,,,,,,,,,
+a,KC firing probability modulation,LI NP,1.0,100,-7.0,-24.625,False,,,,,,,,,,
+a,KC firing probability modulation,LI NP,2.0,100,8.0,-15.125,False,,,,,,,,,,
+a,KC firing probability modulation,LI NP,3.0,100,30.25,11.375,True,,,,,,,,,,
+a,KC firing probability modulation,LI NP,4.0,100,46.0,27.625,True,,,,,,,,,,
+a,KC firing probability modulation,LI NP,5.0,100,47.0,29.5,True,,,,,,,,,,
+a,KC firing probability modulation,LI FPD,1.0,100,92.5,67.0,True,,,,,,,,,,
+a,KC firing probability modulation,LI FPD,2.0,100,108.5,69.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI FPD,3.0,100,119.5,76.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI FPD,4.0,100,124.5,86.5,True,,,,,,,,,,
+a,KC firing probability modulation,LI FPD,5.0,100,128.5,90.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI PP,1.0,100,108.0,73.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI PP,2.0,100,84.25,52.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI PP,3.0,100,79.75,47.625,True,,,,,,,,,,
+a,KC firing probability modulation,LI PP,4.0,100,85.0,50.625,True,,,,,,,,,,
+a,KC firing probability modulation,LI PP,5.0,100,84.75,51.875,True,,,,,,,,,,
+a,KC firing probability modulation,LI Reversal,1.0,100,-67.0,-101.0,False,,,,,,,,,,
+a,KC firing probability modulation,LI Reversal,2.0,100,-15.5,-30.25,False,,,,,,,,,,
+a,KC firing probability modulation,LI Reversal,3.0,100,8.0,-2.0,False,,,,,,,,,,
+a,KC firing probability modulation,LI Reversal,4.0,100,16.0,8.75,True,,,,,,,,,,
+a,KC firing probability modulation,LI Reversal,5.0,100,26.0,15.0,True,,,,,,,,,,
+b,KC gain modulation,FND intact vs Dop2R KD (canonical),1.0,100,,,,38.846000000000004,35.64000000000001,27.657000000000004,25.393500000000003,55.2525,50.1525,0.088,medians only (no p-values: simulated flies),,
+b,KC gain modulation,FND intact vs Dop2R KD (canonical),5.0,100,,,,50.10508821428036,38.576216040808184,39.95602957127109,32.31538623000171,63.518074630044076,47.63719770325139,0.24,medians only (no p-values: simulated flies),,
+b,KC gain modulation,FND cycle 5 - cycle 1 (repetition gain),,100,,,,9.137663795957238,1.8388809499029506,,,,,,paired median difference (intact | Dop2R KD),,
+b,KC firing probability modulation,FND intact vs Dop2R KD (canonical),1.0,100,,,,34.0,18.0,20.75,0.75,51.25,47.25,0.324,medians only (no p-values: simulated flies),,
+b,KC firing probability modulation,FND intact vs Dop2R KD (canonical),5.0,100,,,,45.0,7.0,28.0,5.0,69.25,12.25,0.822,medians only (no p-values: simulated flies),,
+b,KC firing probability modulation,FND cycle 5 - cycle 1 (repetition gain),,100,,,,12.0,-10.5,,,,,,paired median difference (intact | Dop2R KD),,
+c,KC gain modulation,% active KCs CS+ (5 paradigms),1.0,100,7.864999999999998,6.15,,,,,,,,,,8.2283,9.674999999999999
+c,KC gain modulation,% active KCs CS+ (5 paradigms),2.0,100,7.864999999999998,6.15,,,,,,,,,,8.2283,9.674999999999999
+c,KC gain modulation,% active KCs CS+ (5 paradigms),3.0,100,7.864999999999998,6.15,,,,,,,,,,8.2283,9.674999999999999
+c,KC gain modulation,% active KCs CS+ (5 paradigms),4.0,100,7.864999999999998,6.15,,,,,,,,,,8.2283,9.674999999999999
+c,KC gain modulation,% active KCs CS+ (5 paradigms),5.0,100,7.864999999999998,6.15,,,,,,,,,,8.2283,9.674999999999999
+c,KC gain modulation,% active KCs CS- (5 paradigms),1.0,100,7.977499999999999,6.1425,,,,,,,,,,8.3293,9.751249999999999
+c,KC gain modulation,% active KCs CS- (5 paradigms),2.0,100,7.977499999999999,6.1425,,,,,,,,,,8.3293,9.751249999999999
+c,KC gain modulation,% active KCs CS- (5 paradigms),3.0,100,7.977499999999999,6.1425,,,,,,,,,,8.3293,9.751249999999999
+c,KC gain modulation,% active KCs CS- (5 paradigms),4.0,100,7.977499999999999,6.1425,,,,,,,,,,8.3293,9.751249999999999
+c,KC gain modulation,% active KCs CS- (5 paradigms),5.0,100,7.977499999999999,6.1425,,,,,,,,,,8.3293,9.751249999999999
+c,KC firing probability modulation,% active KCs CS+ (5 paradigms),1.0,100,7.775,6.04375,,,,,,,,,,8.116,9.43
+c,KC firing probability modulation,% active KCs CS+ (5 paradigms),2.0,100,5.640000000000001,4.58,,,,,,,,,,5.911550000000001,6.78125
+c,KC firing probability modulation,% active KCs CS+ (5 paradigms),3.0,100,4.967499999999999,3.95,,,,,,,,,,5.02915,5.8275
+c,KC firing probability modulation,% active KCs CS+ (5 paradigms),4.0,100,4.7225,3.7112499999999997,,,,,,,,,,4.6938,5.404999999999999
+c,KC firing probability modulation,% active KCs CS+ (5 paradigms),5.0,100,4.63,3.6425,,,,,,,,,,4.6045,5.2924999999999995
+c,KC firing probability modulation,% active KCs CS- (5 paradigms),1.0,100,7.7675,6.009999999999999,,,,,,,,,,8.07495,9.57875
+c,KC firing probability modulation,% active KCs CS- (5 paradigms),2.0,100,3.295,2.4875000000000003,,,,,,,,,,3.6105499999999995,4.47125
+c,KC firing probability modulation,% active KCs CS- (5 paradigms),3.0,100,1.344999999999998,0.9775,,,,,,,,,,1.4934999999999996,1.87125
+c,KC firing probability modulation,% active KCs CS- (5 paradigms),4.0,100,0.48499999999999993,0.30374999999999996,,,,,,,,,,0.5544999999999998,0.7224999999999999
+c,KC firing probability modulation,% active KCs CS- (5 paradigms),5.0,100,0.23750000000000002,0.11875000000000001,,,,,,,,,,0.2706,0.34125000000000005

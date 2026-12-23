@@ -2,13 +2,13 @@
 
 Welcome! This repository holds everything behind the paper:
 
-> **Targeted inhibition through repetition solves ambiguous olfactory learning
-> situations in *Drosophila*** — Durrieu et al. (in preparation)
+> **Targeted inhibition through repetition enables the resolution of ambiguous
+> olfactory learning situations in *Drosophila*** — Durrieu et al. (in preparation)
 
 It contains two things:
 
-1. the **statistics and figures** for the behavioural experiments, and
-2. the **computational model** formalizing the APL modulation of Kenyon Cells activity that reproduces the observed behavioral results.
+1. the **statistics and figures** for the behavioral experiments, and
+2. the **computational model** formalizing the APL modulation of Kenyon cell activity that reproduces the observed behavioral results.
 
 Everything comes in a **Python version (canonical)** and an **R implementation
 (original)** — R is the code first used for the study, kept for reference; the
@@ -54,6 +54,46 @@ of the ready-made configs in [`configs/`](configs/) or dial in your own:
 ```bash
 uv run streamlit run app/explorer.py
 ```
+
+### Two implementations of targeted CS− inhibition
+
+The paper's model implements targeted CS− inhibition as **KC gain modulation**:
+during each non-reinforced (CS−) presentation, APL progressively scales down the
+output of the Kenyon cells that fire, without changing whether they fire
+(`kc_coef`, set by `cr_cs_minus` in [`configs/default.toml`](configs/default.toml)).
+The Discussion compares it with an alternative, **KC firing probability
+modulation**: APL inhibition of the CS− KCs grows *before* the spike threshold,
+so those KCs become progressively less likely to fire (`apl_coef`), while
+reinforcement restores the firing probability of CS+ KCs.
+
+Both reproduce the behavioral repertoire. They differ under Dop2R knockdown in
+APL, where only gain modulation matches the flies (one-cycle learning spared,
+improvement with repetition abolished), and they make a testable prediction:
+the fraction of KCs responding to the non-reinforced odor stays constant under
+gain modulation but collapses under firing probability modulation.
+
+The alternative implementation, its simulations and the supplementary figure
+comparing the two are in
+[`scripts/sweep_apl_mechanism/`](scripts/sweep_apl_mechanism/) (not run by
+`run_all_figures.py`):
+
+```bash
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/fp_sweep.py        # gain modulation (paper model), intact + APL silencing
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/fp_sweep.py 6      # gain modulation, APL-silenced variant
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/fpr_sweep.py       # firing probability modulation, intact + APL silencing
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/fpo_sweep.py       # reference variants used by fpr_score.py
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/d2r_sweep.py kd    # Dop2R knockdown in APL, both mechanisms
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/fpr_score.py       # grades both mechanisms against literature and data
+uv run --with scipy --with pandas python scripts/sweep_apl_mechanism/make_supp_mechanism_S7.py   # the figure
+```
+
+The figure alone rebuilds from the stored CSVs in the folder; the sweeps regenerate
+the full parameter grids (not stored in git). See the folder's
+[`README.md`](scripts/sweep_apl_mechanism/README.md) for each file's role.
+
+The variant shown in the paper is `FPr_0.1_0.05_G1_1.0`; `fpr_score.py` grades
+both mechanisms against the literature and our data, and `fp_STATE.md` logs how
+the comparison was set up.
 
 ## Legacy R implementation
 
@@ -107,5 +147,5 @@ notebooks/       Jupyter notebooks
 
 ## Citation
 
-> Durrieu et al. (in preparation). Targeted inhibition through repetition solves
-> ambiguous olfactory learning situations in *Drosophila*.
+> Durrieu et al. (in preparation). Targeted inhibition through repetition enables
+> the resolution of ambiguous olfactory learning situations in *Drosophila*.
