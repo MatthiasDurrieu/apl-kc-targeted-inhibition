@@ -23,7 +23,7 @@ except ImportError:  # fall back to the uv cache copy
 FLY=FLY_SVG.read_text()
 FLY=re.sub(r'^.*?<svg[^>]*>','',FLY,flags=re.S).replace('</svg>','')
 FLY=re.sub(r'\sid="[^"]*"','',FLY); FLY=re.sub(r'\sdata-name="[^"]*"','',FLY)
-W,H=1900,960
+W,H=2000,960
 CA,CB,CU,COFF='#9fb6e0','#f3cf6e','#ef9c92','#ececec'
 APLC='#3a7d44'; DANC='#c0392b'; INK='#222'; GREY='#777'
 o=[]
@@ -103,10 +103,11 @@ o.append(f'<defs><marker id="ahr" markerWidth="8" markerHeight="8" refX="5" refY
 
 # ---------- left: one training cycle
 o.append(f'<rect x="20" y="20" width="720" height="920" rx="24" fill="#f7f7f7" stroke="#ddd" stroke-width="2"/>')
-t(380,62,'One training cycle',28,w='bold')
+t(380,62,'Ambiguous task (Negative Patterning)',28,w='bold')
+t(380,94,'one training cycle',24,fill=GREY)
 # CS+
 X0=150
-t(380,112,'CS+',26,w='bold')
+t(380,132,'CS+',26,w='bold')
 xs,ykc,yapl,ymb=circuit(X0,250,actA|actB,'off')
 cloud(xs[1]+18,190,'A',CA); bolt(xs[1]+50,148,0.55)
 cloud(xs[5]+18,190,'B',CB); bolt(xs[5]+50,148,0.55)
@@ -145,8 +146,13 @@ for Y,lab,wts,(hA,hAB),verdict,vc,rot in rows:
     gauge(fx-150,fy-38,hA,h=125); gauge(fx+150,fy-38,hAB,h=125)
     fly(fx,fy+30,120,rot)
     if rot==-90: t(fx,fy-60,'?',44,w='bold')
-    t(fx,fy+150,verdict,26,w='bold',fill=vc)
-    if Y==60: t(fx,Y+42,'Avoidance',28,w='bold')
+    t(fx,fy+150,verdict,34,w='bold',fill=vc)
+    if Y==60: t(fx,Y+42,'Memory test',28,w='bold'); t(fx,Y+72,'relative avoidance',22)
+# repetition arrow: generalization -> discrimination
+RC='#6f93c9'
+o.append(f'<path d="M1845,{60+230+138} H1945 V{500+230+138} H1862" fill="none" stroke="{RC}" stroke-width="6" stroke-linejoin="round"/>')
+o.append(f'<polygon points="1842,{500+230+138} 1866,{500+230+126} 1866,{500+230+150}" fill="{RC}"/>')
+o.append(f'<text x="1972" y="{(60+500)/2+230+138}" font-size="26" text-anchor="middle" font-weight="bold" fill="{RC}" font-family="Arial" transform="rotate(90 1972 {(60+500)/2+230+138})">repetition</text>')
 o.append('</svg>')
 svg = ROOT / "figures/svg/fig6_mechanism.svg"; pdf = ROOT / "figures/pdf/fig6_mechanism.pdf"
 svg.write_text("\n".join(o))

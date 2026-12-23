@@ -155,7 +155,7 @@ def _odtest_legend(ax, df: pd.DataFrame, hue_col: str,
     ]
     if elements:
         # A single odour pair needs no title (keeps the legend clear of brackets).
-        title = "Odours tested" if len(elements) > 1 else None
+        title = "Odors tested" if len(elements) > 1 else None
         ax.legend(handles=elements, title=title, loc=loc,
                   bbox_to_anchor=bbox_to_anchor,
                   fontsize=fontsize, title_fontsize=fontsize, framealpha=0.9,
@@ -297,7 +297,7 @@ def make_fig1c(data: dict, protocols=("DC", "NF", "NP")) -> plt.Figure:
     """
     protocols = list(protocols)
     panels = [
-        (data["fig1c_trad"].copy(), "Traditional model"),
+        (data["fig1c_trad"].copy(), "Literature-based model"),
         (data["fig1c_kc"].copy(),   "With targeted KC modulation"),
     ]
 
@@ -436,7 +436,7 @@ def _odour_legend(fig, present, loc, anchor, ncol=3, color=None, ms=3.5,
                  mec=mec, mew=mew, label=_ODTEST_LABELS[od])
           for od in ("OvB", "OvOB", "BvOB") if od in present]
     return fig.legend(handles=hs, loc=loc, bbox_to_anchor=anchor, ncol=ncol,
-                      frameon=False, fontsize=PRINT["legend"], title="Odours tested",
+                      frameon=False, fontsize=PRINT["legend"], title="Odors tested",
                       title_fontsize=PRINT["legend"], handletextpad=0.2,
                       columnspacing=1.0, borderaxespad=0)
 
@@ -500,7 +500,7 @@ def make_fig2_legend(data: dict) -> plt.Figure:
                              linewidth=0, markersize=PRINT["marker"] + 1.5,
                              label=_ODTEST_LABELS.get(v, v))
                  for v in present]
-    ax.legend(od_handles, [h.get_label() for h in od_handles], title="Odours tested",
+    ax.legend(od_handles, [h.get_label() for h in od_handles], title="Odors tested",
              loc="center right", frameon=False, fontsize=PRINT["legend"],
              title_fontsize=PRINT["label"], handletextpad=0.2, labelspacing=0.3,
              borderaxespad=0.0)

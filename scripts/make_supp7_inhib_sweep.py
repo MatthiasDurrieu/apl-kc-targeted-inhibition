@@ -81,7 +81,7 @@ def main():
                     color=palette[p], label=_XTICK.get(p, p))
         ax.axvline(USED_VALUE, color="grey", ls="--", lw=1.2)
         ax.axhline(0, color="red", lw=0.8, ls=":")
-        ax.annotate("5.5 (used in Fig. S4)", xy=(USED_VALUE, 1.0), xycoords=("data", "axes fraction"),
+        ax.annotate("5.5 (used in Fig. S5)", xy=(USED_VALUE, 1.0), xycoords=("data", "axes fraction"),
                     xytext=(3, -3), textcoords="offset points",
                     fontsize=8, color="grey", va="top", ha="left")
         ax.set_title(title, fontsize=11, fontweight="bold")

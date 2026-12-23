@@ -58,7 +58,7 @@ def _dim(ax, x0, x1, y, label, below=False):
     ax.annotate("", xy=(x1, y), xytext=(x0, y),
                 arrowprops=dict(arrowstyle="<->", color=BLACK, lw=0.8))
     va, dy = ("top", -0.2) if below else ("bottom", 0.15)
-    ax.text((x0 + x1) / 2, y + dy, label, ha="center", va=va, fontsize=8)
+    ax.text((x0 + x1) / 2, y + dy, label, ha="center", va=va, fontsize=8.5)
 
 
 def _draw(ax, mode: str, subtitle: str):
@@ -84,7 +84,7 @@ def _draw(ax, mode: str, subtitle: str):
         ax.annotate("", xy=(arrow_x, base + 0.3), xytext=(arrow_x, base + 2.1),
                     arrowprops=ARROW)
         ax.text(e - CS_END_OFFSET, base + 2.3, cs, ha="center", va="bottom",
-                fontsize=8.5)
+                fontsize=9)
         # dimension marks: "8" on first high bout, "7" on first low bout after a high
         if level == T_HIGH:
             if first_high:
@@ -125,7 +125,7 @@ def _draw(ax, mode: str, subtitle: str):
 
 
 def make_fig() -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.2))
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.6))
     _draw(axes[0], "CS+", "APL silenced during CS+")
     _draw(axes[1], "CS-", "APL silenced during CS-")
     fig.tight_layout(w_pad=3)
